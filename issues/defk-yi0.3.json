@@ -1,6 +1,8 @@
 {
   "assignee": "",
-  "blocked_by": [],
+  "blocked_by": [
+    "defk-yi0.1"
+  ],
   "blocks": [],
   "created": "2026-12-15T13:56:28Z",
   "description": "docs/verdict.md: keep the conclusion and method prose; replace the per-example figure tables (about 21 rows differ from the stored ones) with a link to examples/README.md's table, saying the accepted run's figures are in git history. docs/performance.md Linux/macOS table: keep the Linux column, drop the macOS column copied from verdict.md, link the current table.",
@@ -11,5 +13,5 @@
   "status": "open",
   "title": "verdict.md figure tables and the macOS column link to the current table",
   "type": "task",
-  "updated_at": "2026-12-15T13:56:28Z"
+  "updated_at": "2026-12-15T13:56:38Z"
 }
