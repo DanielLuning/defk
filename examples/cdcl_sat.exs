@@ -29,15 +29,15 @@
 # load 3.5-7.7 on a machine shared with other agents: provisional; four
 # runs, the last after merging main):
 #
-#   size  expected   measured  defk vs best Elixir              vs picosat_elixir
-#   S1    marginal   good      2.3-5.3x (3.8-8.2 vs 1.5-1.6 ms  1.63-1.76x
-#                              per 200 calls)
-#   S2    good       good      2.48-2.58x (23.0-23.4 vs         1.68-1.75x
-#                              8.9-9.4 ms per 200 calls; near
-#                              the 2x line: may read marginal
-#                              under heavier load)
-#   S3    good       good      11.8-12.4x (217-224 vs 17.5-18.7 ms)  4.05-4.09x (Crux + picosat 71-73 ms)
-#   S4    good       good      5.7-5.8x (1167-1198 vs 201-207 ms)    0.65x (picosat 131-134 ms)
+#   size  expected   measured (vs best Elixir, vs picosat_elixir, the verdict):
+#   S1    marginal   the scoreboard's cdcl_sat_s1 (examples/README.md)
+#
+#   S2    good       cdcl_sat_s2
+#
+#
+#
+#   S3    good       cdcl_sat
+#   S4    good       cdcl_sat_s4
 #   S5    tick gap   (beside)  max (p99) ms: Elixir 2.1-3.0 (2.0-2.1; one run 136),
 #                              defk 2.5-6.0 (2.25-2.26), picosat 1270-1342
 #                              (one gap: the whole solve); idle floor 2.0.
@@ -48,8 +48,8 @@
 # 1.3x of picosat at that size; the kernel's call, packing and unpacking cost
 # 7-16 us per formula, about picosat's NIF (12-15 us) and under the best
 # Elixir (DPLL 20-54 us, the Elixir CDCL 30-52 us, which pays its :atomics
-# allocation and setup per call). The batch form is still where it helps
-# most: 12x, against 2.3-5.3x per call.
+# allocation and setup per call). The batch form is the catalog's line
+# (cdcl_sat); one solve per call is cdcl_sat_s1.
 #
 # The kernel (SatEx.Kernels). One state array, st :: [i64], holds everything,
 # at offsets kept in its first 48 words (the header; module attributes name
