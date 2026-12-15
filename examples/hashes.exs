@@ -83,25 +83,25 @@
 #             for one chain, so the JIT gains nothing from independent
 #             chains and the baseline stays one chain.
 # Not tried: 64-bit arithmetic in 16-bit limbs to stay in small integers
-# (four times the operations; unlikely to close a 90x gap); parallel
+# (four times the operations; unlikely to close the gap); parallel
 # hashing of the batch across processes (the kernel is single-threaded).
 #
 # Measured (M-series Mac, OTP 29, Elixir 1.20), best of 5, three runs:
-#   xxHash64 4 MB: rewrite 35.5-41.1 ms (xxhash 51.6-53.9 ms), kernel
-#     0.35-0.40 ms (10-12 GB/s): 90-101x, good. 1k keys 21-25x.
-#   Murmur3 4 MB: murmur 70.0-79.4 ms, kernel 0.52-0.55 ms (8 GB/s):
-#     133-145x, good. 1k keys 19x.
-#   SipHash 1k 32-byte keys: rewrite 4.24-4.29 ms (fallback 4.8-8.8 ms),
-#     kernel batch 0.048-0.055 ms: 77-89x, good. siphash's C NIF, one call
-#     per key, 0.048-0.053 ms: the kernel is level with the C (0.96-1.0x),
-#     as expected; at 4 MB the kernel is 1.36x faster (1.33 vs 1.82 ms).
+#   xxHash64 4 MB: rewrite (xxhash 51.6-53.9 ms) against the kernel: see the
+#     scoreboard (examples/README.md); good. 1k keys 21-25x.
+#   Murmur3 4 MB: murmur (the baseline) against the kernel: the scoreboard;
+#     good. 1k keys 19x.
+#   SipHash 1k 32-byte keys: rewrite (fallback 4.8-8.8 ms) against the
+#     kernel batch, and siphash's C NIF (one call per key): see the
+#     scoreboard; good.
+#     At 4 MB the kernel is 1.36x faster than the NIF (1.33 vs 1.82 ms).
 #     One kernel call per key is 0.085 ms: a kernel call costs ~35 ns more
 #     than siphash's NIF call.
 #   CRC32C 4 MB, with the crc32c/3 builtin (three runs, load
-#     25-40, provisional): Elixir slicing-by-8 2.59-2.65 ms, kernel on the
-#     CRC32C instruction in three streams 0.147-0.165 ms (25-28 GB/s):
-#     17-18x, good. crc32cer 0.134-0.140 ms: the kernel is 0.84-0.91x of
-#     it. The table fallback (DEFK_PORTABLE_BUILTINS=1) 0.68-0.70 ms; the
+#     25-40, provisional): Elixir slicing-by-8 against the kernel on the
+#     CRC32C instruction in three streams, and crc32cer against the
+#     kernel: see the scoreboard; good.
+#     The table fallback (DEFK_PORTABLE_BUILTINS=1) 0.68-0.70 ms; the
 #     slicing-by-8 kernel without the builtin 1.83-1.88 ms (it was
 #     1.39-1.65x, marginal, and crc32cer 14x faster). One chain on the
 #     instruction (no streams) 0.39 ms. On the 1k-key batch Elixir 0.031-
@@ -113,9 +113,9 @@
 #     :erlang.crc32 0.10-0.11 ms (~40 GB/s); on 1k keys 0.02 and 0.03 ms.
 #
 # Recommendation: for xxHash64, Murmur3 and SipHash a kernel is the right
-# tool (77-145x over the best pure Elixir, level with or ahead of siphash's
-# hand-written C, and no C to ship). For CRC32C of long messages a kernel on
-# the crc32c/3 builtin is now within 10-16% of crc32cer and 17x Elixir;
+# tool (good over the best pure Elixir; siphash's hand-written C: see the
+# scoreboard; no C to ship). For CRC32C of long messages a kernel on
+# the crc32c/3 builtin is good against Elixir (crc32cer: the scoreboard);
 # for short keys Elixir slicing-by-8 is as fast once the list is packed.
 
 anchors = [
