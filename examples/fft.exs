@@ -23,9 +23,9 @@
 #   iterative, each stage rebuilds one tuple         3.5 ms    2032-2326 ms  <- sweep, large sizes
 #   textbook in-place loop on :array                 6.0 ms   21637 ms
 #   Nx 0.13.1 Nx.fft, binary backend (*)             7.9 ms    9719 ms
-#   defk                                            0.045 ms     32-34 ms
+#   defk                                            scoreboard   32-34 ms
 #
-# so ~62x at n = 4096 (against the recursive variant, the fastest there) and
+# so at n = 4096 see the scoreboard (examples/README.md), and
 # 63-91x at n = 2^20 (against the tuple variant, the fastest there). Runs vary
 # with GC: the ranges are two runs.
 #

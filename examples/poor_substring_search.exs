@@ -5,9 +5,9 @@
 # table plus a good-suffix rule) inside ERTS, returns {pos, len} without
 # copying, and is preemptible through its own reduction accounting. A kernel
 # that runs the same skip loop one byte at a time cannot beat it.
-# Expected verdict: marginal (measured 1.16x with the 16-byte needle the report
-# uses; a 64-byte needle ties at 1.03-1.11x and flips to poor on noise, so it
-# stays in the length sweep only; neither ever reaches good)
+# Expected verdict: marginal (the 16-byte needle the report uses: see the
+# scoreboard, examples/README.md; a 64-byte needle ties at 1.03-1.11x and
+# flips to poor on noise, so it stays in the length sweep only)
 #
 #   elixir examples/poor_substring_search.exs
 #
@@ -28,10 +28,10 @@
 # length. Agreement: the kernel returns the position
 # and :binary.match returns {pos, len}; both are checked for found and absent.
 #
-# Measured (M-series Mac, OTP 29, Elixir 1.20): both sides take about 2.2-2.4 ms
-# for 16 MB (about 7 GB/s) and the kernel is 1.03-1.11x ahead, for found and
-# absent needles alike: the two are the same algorithm and both limited by
-# memory and the skip rate. A 1.05x edge is not worth native code, so the
+# Measured (M-series Mac, OTP 29, Elixir 1.20): see the scoreboard
+# (examples/README.md). Found and absent needles measure alike: the two
+# are the same algorithm and both limited by
+# memory and the skip rate. A marginal edge is not worth native code, so the
 # recommendation is :binary.match. The script prints per-variant times and the
 # effect of needle length.
 

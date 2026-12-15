@@ -38,7 +38,7 @@
 #   chunks paid off. Per-point :math.sin calls dominate a single process.
 #
 # defk: the same algorithm in one kernel call (single thread; 2.4 ms before the
-# early exit, ~1.0-1.3 ms with it). K kernel calls over binary_part chunks on
+# early exit; with it, see the scoreboard). K kernel calls over binary_part chunks on
 # Task.async_stream (K = 2..24, merging by recomputing `a` for the K*10
 # winners) took 0.9-1.3 ms: no gain, so the catalog uses one call. The verdict
 # compares it with the parallel Elixir, which uses every scheduler where defk

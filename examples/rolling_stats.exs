@@ -37,12 +37,12 @@
 #
 # defk, parallel vs parallel (the verdict): the same 12 chunks with a w - 1
 # overlap, one kernel call per chunk started with Task.async + Task.await_many
-# (README rule 7), same merge: 1.5-2.3 ms. One process / one call beside it:
+# (README rule 7), same merge (see the scoreboard). One process / one call beside it:
 # Elixir with one chunk ~65 ms (batched binary walk), defk one call ~1.9 ms
 # (~34x); the one-call kernel is bit-exact with the one-chunk Elixir.
 #
-# Result: first pass 172x; optimised Elixir (parallel) 10.8-11.7 ms vs defk
-# parallel 1.5-2.3 ms = 5.0-7.8x over three runs. Still good (above 2x). The
+# Result: first pass 172x; optimised Elixir (parallel) against defk
+# parallel: see the scoreboard (examples/README.md); good. The
 # one-process comparison is ~34x. Most of the 12 chunk tasks' time is the
 # 1M-sample binary walk itself; Elixir's 16 MB output is the other cost. A
 # supporting example: it does not count towards the verdict. Provisional,

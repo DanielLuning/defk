@@ -60,8 +60,8 @@
 # with E2, the last stored and quiet; the others provisional):
 #
 #   20 MB           E1 308-315 ms, E2 274-299 ms, E3 300-305 ms;
-#                   the copy 130.7-141.9 ms   2.09-2.23x over E2  good
-#                   rusty_csv 49.5-53.5 ms: 5.5-5.9x E2, 2.6-2.7x the copy.
+#                   the copy against E2: see the scoreboard   good
+#                   rusty_csv: 5.5-5.9x E2; against the copy: the scoreboard.
 #   The parts       pass 1 4.8-5.1 ms, scan to the [i64] tape 28 ms, rows
 #   (best of 5)     from it 119-127 ms (the tape 152-158 ms end to end);
 #                   the copy 36 ms, its two splits 125-131 ms.
@@ -69,9 +69,9 @@
 #
 # What it means: a kernel scans CSV at 0.5-0.7 GB/s, and Elixir then
 # spends 3.5-4.5x the scan building the rows. The cleaned copy, split by
-# the BIFs, beats the best Elixir by about 2.1-2.2x in a fresh process, so a
+# the BIFs, beats the best Elixir (good) in a fresh process, so a
 # tape does reopen the wrapper table's row, narrowly. rusty_csv builds the
-# same sub-binaries in C, 2.6x faster again, on a dirty scheduler: where
+# same sub-binaries in C, faster again (the scoreboard), on a dirty scheduler: where
 # the speed matters, it is still the choice. The kernel route needs no
 # extra NIF, and its call yields on a normal scheduler.
 

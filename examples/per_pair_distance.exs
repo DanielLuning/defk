@@ -4,8 +4,8 @@
 # string pair inside Enum.map, should lose the advantage to call overhead, as
 # poor_tiny_calls shows for numbers. Measured, it does not: a Levenshtein DP is
 # quadratic in the string length, so even 8-16 bytes is 60-250 cell updates per
-# call, far more than the ~0.1-0.2 us boundary. The kernel per pair is 3.4x
-# faster than optimised Elixir at 8-16 bytes (3.2-3.4x). Expected verdict: good.
+# call, far more than the ~0.1-0.2 us boundary. Per pair the kernel measures
+# good at 8-16 bytes (see the scoreboard, examples/README.md). Expected verdict: good.
 #
 #   elixir examples/per_pair_distance.exs
 #

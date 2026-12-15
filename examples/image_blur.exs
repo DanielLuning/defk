@@ -39,7 +39,7 @@
 # Parallel against parallel, default VM, 3 runs:
 #
 #   Elixir, 12 bands            9.1-9.9 ms
-#   defk, 12 bands              2.3-2.5 ms   -> 3.8-4.2x, good  <- verdict
+#   defk, 12 bands              see the scoreboard (examples/README.md)  <- verdict
 #   defk, 4 / 24 bands          3.5-3.9 / 1.7-2.1 ms
 #   defk, 12 bands, +swt very_low  1.7 ms    (5.6x against Elixir 9.4 ms)
 #

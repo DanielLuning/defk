@@ -41,16 +41,16 @@
 #     :binary.at on the whole frame, binary comprehension    42-43 ms
 #     binary_part source rows, hoisted per row, iodata rows  17.6-18.4 ms  <- reported
 #     horizontal pass per source row into lists, zip         32-33 ms
-#     defk                                                    1.4-1.5 ms    (~12x)
+#     defk                                                    see the scoreboard (examples/README.md)
 #   rgb_to_yuv420, 1080p
 #     comprehension for Y, :binary.at for 4-pixel chroma     103-107 ms
 #     row pairs walked with binary patterns, Y and UV lists  176 ms
 #     comprehension for Y + row-pair binary-pattern chroma   55-70 ms         <- reported
-#     defk                                                    4.0-4.3 ms    (~14-18x)
+#     defk                                                    see the scoreboard
 #   dither_fs, 1080p gray
 #     rolling error lists (no random access)                  124-149 ms        <- reported
 #     error rows as maps (Map.update)                         1650 ms
-#     defk                                                    5.9 ms        (~21-26x)
+#     defk                                                    see the scoreboard
 #
 # Not tried: Nx (binary backend or EXLA), a two-rows-at-once or
 # serpentine dither on both sides, a NIF-free SIMD-ish trick such as
