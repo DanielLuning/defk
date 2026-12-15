@@ -16,7 +16,7 @@
 #
 # Pre-registered (ticket): base64 good only if a table-driven kernel reaches a
 # few GB/s, hex marginal (the BEAM's hex is a C BIF), base58 good.
-# Expected verdicts, as measured: base64 good, hex good (3.6x, differs from
+# Expected verdicts, as measured: base64 good, hex good (differs from
 # the ticket), base58 good.
 #
 # Kernels: [u8] in. encode64 and encode16 return [u8] of the exact length
@@ -79,20 +79,20 @@
 # Measured (M-series Mac, OTP 29, Elixir 1.20, best of 15; three runs on
 # 2026-10-20, provisional: other processes used 0.6-2.3 cores beside them):
 #
-#   base64, 1 MB    Elixir 3.05-3.11 ms  defk 0.47-0.50 ms  6.1-6.7x    good
+#   base64, 1 MB    see the scoreboard (examples/README.md)    good
 #                   (encode 0.23 ms = 4.6 GB/s, decode 0.24-0.25 ms = 5.5-5.8
-#                   GB/s of input); fast64 2.03-2.04 ms, so the kernel is
-#                   4.1-4.4x faster than the anchor NIF. Sweep 64 KB
+#                   GB/s of input); against fast64, the anchor NIF: the
+#                   scoreboard. Sweep 64 KB
 #                   5.0-5.2x, 16 MB 6.4-6.6x. Ticker gap while encoding 64 MB
 #                   on one scheduler: Elixir 6.9-9.3 ms, defk 2.15-2.23 ms,
 #                   fast64 4.2-5.1 ms (defk yields in its loop and zeroes the
 #                   85 MB output in strips; a 1 ms ticker reads about 2 ms
 #                   under load on every side).
-#   hex, 1 MB       Elixir 2.38-2.43 ms  defk 0.67 ms       3.56-3.63x  good
+#   hex, 1 MB       see the scoreboard                         good
 #                   (encode 2.6-2.7x over :binary.encode_hex, decode 4.3-4.7x
 #                   over :binary.decode_hex); sweep 64 KB 2.9-3.3x, 16 MB
 #                   3.3-4.0x.
-#   base58, 10k     Elixir 11.2-11.8 ms  defk 3.28-3.35 ms  3.35-3.55x  good
+#   base58, 10k     see the scoreboard                         good
 #   keys per call   (kernel encode 1.7 ms, decode 1.5-1.6 ms). One key per
 #                   call: Elixir 0.86-1.43 us, defk 0.91-1.06 us per round
 #                   trip (sweep: 1 key per call 1.3-1.4x, 100 keys 3.9-4.0x,
