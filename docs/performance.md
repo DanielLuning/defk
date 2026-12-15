@@ -1220,17 +1220,21 @@ def spin(n), do: __defk_native_spin__(n, :erlang.statistics(:total_run_queue_len
 - **Numbers:** results-snapshot micro-benchmark: kernel call 12 ns against 1.6 ns for
   an Elixir call. `poor_tiny_calls`: "each NIF call adds ~10 ns", about the
   whole per-element cost of the Elixir version, so a kernel call per element
-  inside `Enum.map` is 0.38-0.43x. `ws_masking`: at 125 B the call is the
+  inside `Enum.map` is 0.29x (1M readings: Elixir 13.3 ms, defk 45.5 ms,
+  45 ns an element). `ws_masking`: at 125 B the call is the
   cost, ~0.12-0.13 us for a kernel and about the same for a NIF.
   `hashes`: a kernel call costs ~35 ns more than siphash's NIF call (one call
   per key 0.085 ms for 1k keys, the batch 0.048-0.055 ms). These figures
   disagree (see 8.2, open questions).
-- **Conditions:** results snapshot "noisy, single runs"; ws_masking under load.
+- **Conditions:** results snapshot "noisy, single runs"; ws_masking under load;
+  `poor_tiny_calls` quiet, its stored scoreboard row (2026-10-21, `03771114`).
 - **Source:** [results snapshot](https://github.com/DanielLuning/defk/blob/main/docs/project.md#results-snapshot), [`poor_tiny_calls.exs`](https://github.com/DanielLuning/defk/blob/main/examples/poor_tiny_calls.exs), [`ws_masking.exs`](https://github.com/DanielLuning/defk/blob/main/examples/ws_masking.exs), [`hashes.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hashes.exs).
 - **Status:** measured; ws_masking provisional. The per-call figure is
   superseded by 5.13: 11-13 ns for a kernel without a loop, 37 ns for a
   yielding one before the cheaper slice clock and 21 ns after; the rule
-  (never call per element) stands.
+  (never call per element) stands. The first version of this entry gave
+  `poor_tiny_calls` as 0.38-0.43x, from a run with no stamp; the stored
+  0.29x replaces it.
 
 <!-- defk-example run: packed = <<1.0::float-64-native>>; readings = [1.0, 2.0] | defs: defmodule Clamp.Kernels do def clamp_all(packed), do: packed; def clamp(x, lo, hi), do: x |> max(lo) |> min(hi) end -->
 ```elixir
@@ -1270,15 +1274,21 @@ Enum.map(readings, &Clamp.Kernels.clamp(&1, -10.0, 90.0))
 If the data arrives as a list, packing it is part of the defk cost, and it
 is often most of it.
 
-- **Numbers:** `poor_list_data`: pack + kernel sum is 0.35-0.37x of
-  `Enum.sum` (about 3x slower). `hll_update_many` at 100k: kernel 0.07 ms of
+- **Numbers:** `poor_list_data`: pack + kernel sum is 0.07x of
+  `Enum.sum` (1M floats: 72.6 ms against 5.3 ms, about 14x slower).
+  `hll_update_many` at 100k: kernel 0.07 ms of
   0.36 ms, the rest is the pack. `gorilla_encode` at 1M points: about half of
   defk's time is the pack (~6 ns per point). `geohash` encode of 100k
   points: packing two lists costs another 5.5 ms on a 1.9-2.0 ms kernel; the
   decode's list output adds 2.4 ms.
-- **Conditions:** hll and gorilla under load; others load not recorded.
+- **Conditions:** `poor_list_data` quiet, its stored scoreboard row
+  (2026-10-19, `8fa900b7`); hll and gorilla under load; others load not
+  recorded.
 - **Source:** [`poor_list_data.exs`](https://github.com/DanielLuning/defk/blob/main/examples/poor_list_data.exs), [`hll_update_many.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hll_update_many.exs), [`gorilla_encode.exs`](https://github.com/DanielLuning/defk/blob/main/examples/gorilla_encode.exs), [`geohash_crc.exs`](https://github.com/DanielLuning/defk/blob/main/examples/geohash_crc.exs).
-- **Status:** measured; hll and gorilla provisional.
+- **Status:** measured; hll and gorilla provisional. The first version of
+  this entry gave `poor_list_data` as 0.35-0.37x (about 3x slower), from a
+  run with no stamp; the stored 0.07x replaces it. The script did not
+  change between the two, and the cause of the difference is not measured.
 
 <!-- defk-example run: totals = [1.0, 2.0] | defs: defmodule Sum.Kernels do def sum(packed), do: byte_size(packed) end -->
 ```elixir
