@@ -107,16 +107,16 @@
 # Results (PROVISIONAL: taken while other benchmark agents loaded the
 # machine, load average ~15; a quiet-machine run was recorded separately). M-series
 # Mac, OTP 29, Elixir 1.20. Verdict at the realistic size, 125 B frames,
-# 10,000 per run: hybrid 1.6 ms (~158 ns per frame), defk 1.3 ms (~134 ns),
-# NIF 1.4 ms (~141 ns): defk 1.18x (marginal; 1.18-1.31x over four runs, sweep and
-# variants table included), 1.06x over the NIF. The kernel's work at 125 B is a few ns;
+# 10,000 per run, against the hybrid and the NIF: see the scoreboard
+# (examples/README.md); marginal. The kernel's work at 125 B is a few ns;
 # the rest is the call (~0.12 us for a kernel, about the same for a NIF), which
 # the Elixir loop does not pay. Use Bandit's own loop at this size.
-# The other size, 1 MiB frames, 8 per run: hybrid 4.1 ms (513 us per frame,
-# 2 GB/s), defk 0.22 ms (27 us, 38 GB/s), NIF 4.4 ms (548 us, byte at a
-# time): defk 18.8x over the best Elixir, 20x over the NIF (good).
+# The other size, 1 MiB frames, 8 per run, against the hybrid and the NIF
+# (byte at a time): see the scoreboard (good).
+#
+#
 # Sweep (defk over the hybrid): 125 B 1.25x, 1 KiB 4.8x, 8 KiB 9.3x, 64 KiB
-# 14.3x, 1 MiB 19x, 16 MiB 22.9x; crossover at 1 KiB (the first sweep size
+# 14.3x, 1 MiB 19x, 16 MiB 22.9x; crossover: the scoreboard (the first sweep size
 # where defk is at least 2x; sizes between 125 B and 1 KiB were not swept).
 # Responsiveness (one scheduler, one 16 MiB frame, 1 ms ticker): Elixir max
 # 2.0 ms (the ticker's floor under load), defk 0.44 ms (the whole call takes
@@ -125,8 +125,8 @@
 # NIF call on a normal scheduler.
 #
 # Recommendation: for typical WebSocket traffic (frames under ~1 KiB) keep
-# Bandit's default, which the BEAM already makes fast; the kernel is 1.2x
-# there. For large binary frames a kernel as primitive_ops_module is 5-20x
+# Bandit's default, which the BEAM already makes fast; the kernel is
+# marginal there. For large binary frames a kernel as primitive_ops_module is 5-20x
 # over the best Elixir (:crypto.exor/2 in the hybrid) and over bandit_native,
 # which is byte-at-a-time and blocks its scheduler. Whether that is worth
 # native code depends on how much of an app's WebSocket traffic is in large

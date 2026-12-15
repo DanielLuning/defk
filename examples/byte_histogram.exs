@@ -105,15 +105,15 @@
 #
 # Result (seven runs of the script, load 12-31, provisional):
 #
-#   byte_histogram, parallel vs parallel (the verdict): Elixir 8.7-10.9 ms vs
-#   defk 1.40-1.71 ms = 5.5-6.6x, good. One process vs one call: 42.6-46.9
+#   byte_histogram, parallel vs parallel (the verdict): see the scoreboard
+#   (examples/README.md); good. One process vs one call: 42.6-46.9
 #   vs 3.58-3.77 ms = 11.4-12.7x (0.39 vs 4.6 GB/s). Sweep, one process vs
 #   one call: 4 KB 24-28x (0.025 vs 0.001 ms), 64 KB 19-23x, 1 MB 17.7-19.4x,
 #   16 MB 11.4-12.5x; the kernel is at least 2x from the smallest size
 #   measured.
 #
-#   windowed_entropy, parallel vs parallel (the verdict): Elixir 12.5-18.6
-#   ms vs defk 1.83-2.0 ms = 6.7-10.2x, good. One process vs one call:
+#   windowed_entropy, parallel vs parallel (the verdict): see the
+#   scoreboard; good. One process vs one call:
 #   82-89 vs 4.73-5.21 ms = 17.0-17.9x.
 #
 # The cold test (docs/cold-tests/hexdocs-entropy.md, a loaded machine, not
