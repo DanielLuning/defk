@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-15T13:56:32Z",
+  "description": "In examples/*.exs headers, replace only a figure for the same quantity as a stored row (e.g. geohash_crc decode 10.2-10.5x, CRC 1.65-1.8x, single point 0.77-0.85x) with a pointer to the examples/README.md table. Keep sweeps and alternatives tried. Keep each file's line count so the kernels' C stamps do not change; run mix defk.examples --stale --only \u003cnames\u003e after; no timed runs.",
+  "id": "defk-yi0.4",
+  "labels": [],
+  "parent": "defk-yi0",
+  "priority": 3,
+  "status": "open",
+  "title": "Example headers: headline figures become a pointer to the table",
+  "type": "task",
+  "updated_at": "2026-12-15T13:56:32Z"
+}
