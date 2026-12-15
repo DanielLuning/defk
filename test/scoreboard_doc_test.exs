@@ -301,18 +301,22 @@ defmodule Defk.ScoreboardDocTest do
                 ]}
     end
 
-    test "a file without markers is unchanged; the scan skips dependencies" do
+    test "a file without markers is unchanged; the scan is the tracked docs, not the frozen ones" do
       assert Figures.fill("no figures\n", figure_index()) == {:ok, "no figures\n"}
       refute Figures.any?("no figures")
-      files = Figures.files(File.cwd!())
-      assert Path.join(File.cwd!(), "docs/performance.md") in files
-      refute Enum.any?(files, &String.contains?(&1, "/deps/"))
+      root = File.cwd!()
+      files = Enum.map(Figures.files(root), &Path.relative_to(&1, root))
+      assert "docs/performance.md" in files
+      assert "docs/guides/cheatsheet.cheatmd" in files
+      assert "usage-rules/language.md" in files
+      refute Enum.any?(files, &String.starts_with?(&1, ["deps/", "_build/", "test/stability/"]))
     end
 
-    test "no HexDocs page holds a marker" do
+    test "no HexDocs page and no usage rule holds a marker" do
       extras = Mix.Project.config()[:docs][:extras]
       assert extras != []
-      refute Enum.any?(extras, &Figures.any?(File.read!(&1)))
+      rules = ["usage-rules.md" | Path.wildcard("usage-rules/**/*.md")]
+      refute Enum.any?(extras ++ rules, &Figures.any?(File.read!(&1)))
     end
   end
 

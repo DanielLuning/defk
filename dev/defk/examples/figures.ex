@@ -24,14 +24,16 @@ defmodule Defk.Examples.Figures do
   def any?(content), do: String.contains?(content, [@open, @close])
 
   @doc """
-  The Markdown files of the repository under `root` that may hold figures:
-  the top-level pages, docs/ and examples/, without dependencies' files.
+  The tracked Markdown files of the git checkout at `root`, as absolute
+  paths, without test/stability/ (frozen, never rewritten).
   """
   def files(root) do
-    ["*.md", "docs/**/*.md", "docs/**/*.cheatmd", "examples/**/*.md"]
-    |> Enum.flat_map(&Path.wildcard(Path.join(root, &1)))
-    |> Enum.reject(&String.contains?(&1, ["/deps/", "/_build/", "/node_modules/"]))
-    |> Enum.sort()
+    {out, 0} = System.cmd("git", ["ls-files", "--", "*.md", "*.cheatmd"], cd: root)
+
+    out
+    |> String.split("\n", trim: true)
+    |> Enum.reject(&String.starts_with?(&1, "test/stability/"))
+    |> Enum.map(&Path.join(root, &1))
   end
 
   @doc """

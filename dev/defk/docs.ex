@@ -17,15 +17,21 @@ defmodule Defk.Docs do
   an inline figure: its regions replaced (`regions/0`), then its figures
   filled from the stored scoreboard. Raises on a region whose markers are
   missing, on a figure `Figures.fill/2` cannot fill, and on a figure in a
-  HexDocs page (the `:extras` of the project's docs), where ex_doc would
-  show its comments as text.
+  page read elsewhere than on GitHub: a HexDocs page (the `:extras` of the
+  project's docs), where ex_doc shows the comments as text, or the usage
+  rules, which a dependent's agent reads as raw text.
   """
   def updates do
+    root = Examples.root()
     snapshot = snapshot!()
-    regions = regions(snapshot)
+    regions = for {f, m, t} <- regions(snapshot), do: {Path.expand(f, root), m, t}
     index = Tables.index(snapshot)
-    figured = for f <- Figures.files(Examples.root()), Figures.any?(File.read!(f)), do: f
-    extras = Enum.map(Mix.Project.config()[:docs][:extras], &Path.join(Examples.root(), &1))
+    figured = for f <- Figures.files(root), Figures.any?(File.read!(f)), do: f
+    extras = Enum.map(Mix.Project.config()[:docs][:extras], &Path.expand(&1, root))
+
+    no_figures? = fn file ->
+      file in extras or Path.relative_to(file, root) =~ ~r{^usage-rules(\.md$|/)}
+    end
 
     for file <- Enum.uniq(Enum.map(regions, &elem(&1, 0)) ++ figured) do
       content = File.read!(file)
@@ -36,7 +42,7 @@ defmodule Defk.Docs do
           _, acc -> acc
         end)
 
-      new = if file in figured, do: figures!(new, file, file in extras, index), else: new
+      new = if file in figured, do: figures!(new, file, no_figures?.(file), index), else: new
       {file, content, new}
     end
   end
@@ -48,9 +54,9 @@ defmodule Defk.Docs do
     end
   end
 
-  defp figures!(_content, file, true = _hexdocs?, _index) do
-    raise "#{Path.relative_to_cwd(file)}: a HexDocs page holds no inline figure " <>
-            "(ex_doc shows the comments as text); link the table in examples/README.md"
+  defp figures!(_content, file, true = _refused?, _index) do
+    raise "#{Path.relative_to_cwd(file)}: a HexDocs page or a usage rule holds no inline figure " <>
+            "(ex_doc and agents show the comments as text); link the table in examples/README.md"
   end
 
   defp figures!(content, file, false, index) do
