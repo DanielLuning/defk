@@ -28,7 +28,7 @@
 # and the process kill beside it. Measured: level with the reference C lane
 # for lane (0.88-1.05x), but argon2_elixir's default of 4 lanes runs on 4
 # threads and the kernel computes lanes one after another, so at the
-# defaults the kernel is 0.23-0.29x: poor. The pre-registration held for one
+# defaults the kernel is poor (see the scoreboard). The pre-registration held for one
 # lane only. This is a comparison with a C NIF on parity and on the runtime
 # contract, not a speedup claim: the Elixir answer is argon2_elixir.
 #
@@ -117,7 +117,7 @@
 # A burst of 24 hashes at the defaults started at
 # once (argon2_elixir on 12 dirty schedulers x 4 threads, kernels on 12
 # normal schedulers): argon2_elixir 235-285 ms, defk 275-589 ms (1.2-2.1x
-# slower, against 3.6-4x for one hash): when every core is busy the lane
+# slower, against the scoreboard's ratio for one hash): when every core is busy the lane
 # threads buy less, and what is left is noise from the load. Not tried: lazy masking or other changes to GB (the C does the
 # same operations), avoiding the zeroing of the alloc'd array (the C does
 # not zero it; probably part of the 0.88x at 1 MiB, not profiled).

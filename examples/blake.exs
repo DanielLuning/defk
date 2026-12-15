@@ -118,10 +118,10 @@
 # one 64 MB hash): both NIFs block their scheduler for the whole hash
 # (BLAKE2b 45-49 ms, BLAKE3 34-37 ms); the kernels yield (2.1-2.7 ms, the
 # loaded ticker's floor); pure Elixir 2.7-3.6 ms (BLAKE3) and 10-11 ms
-# (BLAKE2b halves; not investigated). Speedups over the optimised Elixir:
-# BLAKE2b 31.8-32.7x at 64 KB, 32.5-33.3x at 64 MB, 21-22x at 1 KB; BLAKE3
-# 10.6-10.9x at 64 KB, 10.1x at 64 MB, 8-9x at 1 KB; against :crypto
-# 1.16-1.19x (1.0x at 1 KB).
+# (BLAKE2b halves; not investigated). Speedups over the optimised Elixir at
+# 64 KB, and against :crypto: see the scoreboard. BLAKE2b 32.5-33.3x at 64 MB,
+# 21-22x at 1 KB; BLAKE3 10.1x at 64 MB, 8-9x at 1 KB; against :crypto
+# 1.0x at 1 KB.
 #
 # NUMBERS ARE PROVISIONAL: measured on a loaded machine (other agents' mix
 # ci, benchmarks and stress runs; 1-minute load averages 13-135 on 12 cores).
