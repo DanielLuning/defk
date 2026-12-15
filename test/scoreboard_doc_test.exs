@@ -246,6 +246,80 @@ defmodule Defk.ScoreboardDocTest do
     end
   end
 
+  describe "inline figures" do
+    alias Defk.Examples.Figures
+
+    defp figure_index do
+      snapshot([
+        {"fast",
+         [
+           report("fast", "good", 209.4, %{
+             "native_speedup" => 3.14,
+             "elixir_ms" => 72.646,
+             "defk_ms" => 0.316
+           }),
+           report("fast_big", "good", 7.26)
+         ]},
+        {"slow", [report("slow", "poor", 0.084)]}
+      ])
+      |> Tables.index()
+    end
+
+    test "each marker's text is the named report's value; the rest of the line stays" do
+      doc = """
+      is <!-- fig speedup:fast -->old<!-- /fig --> (<!-- fig native:fast -->?<!-- /fig --> the NIF)
+      <!-- fig elixir_ms:fast --><!-- /fig --> against <!-- fig defk_ms:fast -->1 ms<!-- /fig -->
+      big <!-- fig speedup:fast_big -->7.3×<!-- /fig -->; slow <!-- fig speedup:slow -->x<!-- /fig -->
+      """
+
+      assert Figures.fill(doc, figure_index()) ==
+               {:ok,
+                """
+                is <!-- fig speedup:fast -->209×<!-- /fig --> (<!-- fig native:fast -->3.1×<!-- /fig --> the NIF)
+                <!-- fig elixir_ms:fast -->72.6 ms<!-- /fig --> against <!-- fig defk_ms:fast -->0.316 ms<!-- /fig -->
+                big <!-- fig speedup:fast_big -->7.3×<!-- /fig -->; slow <!-- fig speedup:slow -->0.08×<!-- /fig -->
+                """}
+    end
+
+    test "every problem is named with its line, and nothing is filled" do
+      doc = """
+      fine <!-- fig speedup:fast -->209×<!-- /fig -->
+      <!-- fig speedup:nope -->1×<!-- /fig -->
+      <!-- fig native:slow -->1×<!-- /fig --> and <!-- fig median:fast -->1<!-- /fig -->
+      open <!-- fig speedup:fast -->209×
+      <!-- /fig -->
+      """
+
+      assert Figures.fill(doc, figure_index()) ==
+               {:error,
+                [
+                  "line 2: speedup:nope names no report",
+                  "line 3: native:slow but report slow recorded no native_speedup",
+                  "line 3: median:fast has no field median (speedup, native, elixir_ms, defk_ms, crossover)",
+                  "line 4: a figure is <!-- fig FIELD:NAME -->text<!-- /fig -->, on one line",
+                  "line 5: a figure is <!-- fig FIELD:NAME -->text<!-- /fig -->, on one line"
+                ]}
+    end
+
+    test "a file without markers is unchanged; the scan is the tracked docs, not the frozen ones" do
+      assert Figures.fill("no figures\n", figure_index()) == {:ok, "no figures\n"}
+      refute Figures.any?("no figures")
+      root = File.cwd!()
+      files = Enum.map(Figures.files(root), &Path.relative_to(&1, root))
+      assert "docs/performance.md" in files
+      assert "docs/guides/cheatsheet.cheatmd" in files
+      assert "usage-rules/language.md" in files
+      refute Enum.any?(files, &String.starts_with?(&1, ["deps/", "_build/", "test/stability/"]))
+    end
+
+    test "no HexDocs page and no usage rule holds a marker" do
+      extras = Mix.Project.config()[:docs][:extras]
+      assert extras != []
+      rules = ["usage-rules.md" | Path.wildcard("usage-rules/**/*.md")]
+      refute Enum.any?(extras ++ rules, &Figures.any?(File.read!(&1)))
+    end
+  end
+
   describe "the stored file" do
     @tag :tmp_dir
     test "round-trips, one example per line", %{tmp_dir: dir} do

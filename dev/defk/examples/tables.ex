@@ -52,8 +52,9 @@ defmodule Defk.Examples.Tables do
         do: {name, Result.decode(first)}
   end
 
+  @doc false
   # report name => report; an example name no report has => its first report
-  defp index(snapshot) do
+  def index(snapshot) do
     reports =
       for e <- snapshot["examples"], r <- Enum.map(e["results"], &Result.decode/1), into: %{} do
         {r.example, r}
@@ -292,9 +293,22 @@ defmodule Defk.Examples.Tables do
     |> then(fn {parts, problems} -> {Enum.join(parts), problems} end)
   end
 
-  defp value(_field, nil), do: {:error, "names no report"}
+  @doc """
+  `{:ok, text}` for one recorded value of report `r` (nil: no such report),
+  as the tables and the inline figures (`Defk.Examples.Figures`) print it:
+  `speedup` and `native` as `times/1`, `elixir_ms` and `defk_ms` as
+  `ms/1`, `crossover` as stored. `{:error, why}` otherwise.
+  """
+  def value(_field, nil), do: {:error, "names no report"}
 
-  defp value("crossover", r) do
+  def value(field, r) when field in ["elixir_ms", "defk_ms"] do
+    case Map.fetch!(r, String.to_existing_atom(field)) do
+      x when is_number(x) -> {:ok, ms(x)}
+      _ -> {:error, "but report #{r.example} recorded no #{field}"}
+    end
+  end
+
+  def value("crossover", r) do
     cond do
       not Result.crossover?(r) -> {:error, "but report #{r.example} has no sweep"}
       is_nil(r.crossover) -> {:ok, "none"}
@@ -302,7 +316,7 @@ defmodule Defk.Examples.Tables do
     end
   end
 
-  defp value(field, r) do
+  def value(field, r) when field in ["speedup", "native"] do
     key = if field == "native", do: :native_speedup, else: :speedup
 
     case Map.fetch!(r, key) do
@@ -311,9 +325,19 @@ defmodule Defk.Examples.Tables do
     end
   end
 
+  def value(field, _r),
+    do: {:error, "has no field #{field} (speedup, native, elixir_ms, defk_ms, crossover)"}
+
   @doc false
   # 209×, 7.3×, 0.28×: whole numbers from 10, one decimal from 1, two below
   def times(x), do: number(x) <> "×"
+
+  @doc false
+  # 1650 ms, 72.6 ms, 5.27 ms, 0.316 ms: three significant digits, whole from 100
+  def ms(x) when x >= 100, do: Integer.to_string(round(x)) <> " ms"
+  def ms(x) when x >= 10, do: :erlang.float_to_binary(x * 1.0, decimals: 1) <> " ms"
+  def ms(x) when x >= 1, do: :erlang.float_to_binary(x * 1.0, decimals: 2) <> " ms"
+  def ms(x), do: :erlang.float_to_binary(x * 1.0, decimals: 3) <> " ms"
 
   defp number(x) when x >= 10, do: Integer.to_string(round(x))
   defp number(x) when x >= 1, do: :erlang.float_to_binary(x * 1.0, decimals: 1)

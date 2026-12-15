@@ -359,8 +359,8 @@ The catalog already records the fits that fail. In `examples/README.md`,
 
 | Example | Why | Verdict |
 |---|---|---|
-| `poor_list_data.exs` | Data arrives as lists; packing costs more than Elixir's whole `Enum.sum` (0.35–0.37×, ≈3× slower) | `poor` |
-| `poor_tiny_calls.exs` | One kernel call per element; call overhead exceeds the work (0.38–0.43×) | `poor` |
+| `poor_list_data.exs` | Data arrives as lists; packing costs more than Elixir's whole `Enum.sum` (<!-- fig speedup:poor_list_data -->0.07×<!-- /fig -->) | `poor` |
+| `poor_tiny_calls.exs` | One kernel call per element; call overhead exceeds the work (<!-- fig speedup:poor_tiny_calls -->0.29×<!-- /fig -->) | `poor` |
 | `out_of_scope_word_count.exs` | Strings in, a map out: not expressible in the kernel subset | `out_of_scope` |
 
 `out_of_scope` means "can't be written as a kernel → use Elixir" (the verdict

@@ -9,9 +9,10 @@ checked by its `--check`, which `mix ci` runs:
 The regions are listed in `Defk.Docs` (`dev/defk/docs.ex`). A region is a
 whole file, or the lines between `<!-- NAME:start -->` and
 `<!-- NAME:end -->` in a Markdown file; the comments render as nothing, in
-HexDocs and in a dependent's AGENTS.md. Nothing outside a region is
-generated: edit that text by hand. Never edit a generated line: change its
-source and run the task.
+HexDocs and in a dependent's AGENTS.md. Outside the regions, only the
+inline figures are generated ("Catalog figures in hand-written text",
+below): edit the rest by hand. Never edit a generated line or figure:
+change its source and run the task.
 
 | Region | File | Source |
 |---|---|---|
@@ -20,6 +21,7 @@ source and run the task.
 | `planned-hexdocs`, `subset-hexdocs` | `usage-rules.md`, `usage-rules/language.md` | `Defk.Errors.scope/2` with the error footer's HexDocs URLs, as the rules are read inside another project |
 | the whole file | `priv/defk_messages.h` | `Defk.Messages.header/0` |
 | `scoreboard`, `summary` | `examples/README.md`, `README.md` | `Defk.Examples.Tables` from `examples/scoreboard.json` |
+| inline figures (a `fig` comment pair inside a line) | any page outside HexDocs | `Defk.Examples.Figures` from `examples/scoreboard.json` |
 
 ## The compile-error registry
 
@@ -91,3 +93,37 @@ marker comments and is generated; nothing else in either file is.
   renderer's rules on a made-up scoreboard.
 - A new example needs an entry in `examples/_tables.exs` before the tables
   render.
+
+## Catalog figures in hand-written text
+
+A measured catalog number has one home, `examples/scoreboard.json`. Text
+that states one outside the tables does it through an inline figure, which
+`mix defk.docs` fills and its `--check` verifies (`Defk.Examples.Figures`):
+
+    pack + kernel sum is <!-- fig speedup:poor_list_data -->0.07×<!-- /fig -->
+
+- The marker names a field and a report: `speedup`, `native` (the
+  package's NIF), `elixir_ms`, `defk_ms` or `crossover`, and a report name
+  or an example name (its first report). Both comments sit on one line.
+  Type anything between them and run `mix defk.docs`.
+- Only in pages read on GitHub: `docs/performance.md`, `docs/verdict.md`,
+  `docs/beam-nifs.md`, `examples/README.md`. ex_doc shows inline comments
+  as text, so a HexDocs page (the `extras` in `mix.exs`) holds no figure:
+  name the example and link the table in `examples/README.md`. Nor do the
+  usage rules (`usage-rules.md`, `usage-rules/`), which a dependent's agent
+  reads as raw text. The task refuses a figure in either. It scans every
+  tracked Markdown file except `test/stability/`.
+- A marker updates its own number and nothing else. A number derived from
+  a stored one ("about 14x slower", the two times behind a ratio) gets a
+  marker of its own or is not written. Words that depend on a number's
+  size ("level with", "close to") are not written. Verdict words (good,
+  marginal, poor, "use Elixir") may stay for an example's first report
+  only: `--snapshot` refuses a run in which a first report measures another
+  verdict than it claims. A later report's verdict is not compared
+  (`argon2_one_lane` claims marginal and measured poor), so words about it
+  follow the rule for numbers.
+- A marker is live wherever it stands, in a code span or a code block
+  too: the example above is a real figure that the task rewrites. To
+  write about the syntax, do not write a whole or half marker.
+- Figures of another quantity stay typed: another size, a before and
+  after, another machine, a dated record. Say which quantity it is.
