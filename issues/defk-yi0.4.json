@@ -7,9 +7,15 @@
   "id": "defk-yi0.4",
   "labels": [],
   "parent": "defk-yi0",
+  "comments": [
+    {
+      "text": "PR #87. Sweeps: owner chose a generated sweep table (defk-yi0.5); header sweeps of stored reports point to examples/scoreboard.json until then. reason: strings with stale figures listed in the PR, not edited.",
+      "timestamp": "2026-12-15T15:07:36Z"
+    }
+  ],
   "priority": 3,
   "status": "in_progress",
   "title": "Example headers: headline figures become a pointer to the table",
   "type": "task",
-  "updated_at": "2026-12-15T14:41:09Z"
+  "updated_at": "2026-12-15T15:07:36Z"
 }
