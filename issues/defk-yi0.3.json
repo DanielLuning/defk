@@ -9,6 +9,12 @@
   "id": "defk-yi0.3",
   "labels": [],
   "parent": "defk-yi0",
+  "comments": [
+    {
+      "text": "verdict.md:40 and :45 cite 0.08x/0.28x in the decision table, outside the per-example tables; the text under the Linux/macOS table cites Mac figures too. Use markers or remove; link the accepted figures by a commit permalink.",
+      "timestamp": "2026-12-15T13:58:47Z"
+    }
+  ],
   "priority": 2,
   "status": "open",
   "title": "verdict.md figure tables and the macOS column link to the current table",
