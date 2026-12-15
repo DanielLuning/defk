@@ -2,8 +2,7 @@
   "assignee": "",
   "blocked_by": [],
   "blocks": [
-    "defk-yi0.2",
-    "defk-yi0.3"
+    "defk-yi0.2"
   ],
   "created": "2026-12-15T13:56:20Z",
   "description": "An inline marker in hand-written Markdown, e.g. \u003c!-- fig:speedup:poor_list_data --\u003e0.07×\u003c!-- /fig --\u003e, whose text mix defk.docs rewrites from examples/scoreboard.json and mix defk.docs --check verifies. Fields: speedup, native, crossover (reuse Defk.Examples.Tables' value/2 and times/1), plus elixir_ms, defk_ms and a sweep row by size. Scan the tracked docs for markers instead of listing files. Unit tests for render, unknown example, unknown field, out-of-date check. Update docs/agents/generated-docs.md.",
@@ -14,5 +13,5 @@
   "status": "open",
   "title": "mix defk.docs: inline figure markers filled from the scoreboard",
   "type": "task",
-  "updated_at": "2026-12-15T13:56:38Z"
+  "updated_at": "2026-12-15T13:56:51Z"
 }
