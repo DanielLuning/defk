@@ -1,0 +1,14 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-15T13:07:57Z",
+  "description": "README (generated from examples/scoreboard.json) says poor_tiny_calls 0.29x and poor_list_data 0.07x. docs/performance.md 5.1 says 0.38-0.43x and 5.3 says 0.35-0.37x (about 3x slower), first-draft figures citing a commit that does not resolve. Update 5.1 and 5.3 to the stored quiet rows, keep the old figures as superseded, no new measurement. docs/verdict.md stays (frozen snapshot).",
+  "id": "defk-7jq",
+  "labels": [],
+  "priority": 3,
+  "status": "open",
+  "title": "performance.md 5.1 and 5.3: give the stored poor_tiny_calls and poor_list_data figures",
+  "type": "task",
+  "updated_at": "2026-12-15T13:07:57Z"
+}
