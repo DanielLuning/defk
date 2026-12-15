@@ -12,8 +12,8 @@
 # Why people reach for a NIF here: a sequential bit-level loop over every
 # point, with 64-bit float patterns (bignums on the BEAM for any value
 # >= 2.0) and leading/trailing zero counts.
-# Expected verdict: good (close to the 2x bar at the realistic size, see
-# the results).
+# Expected verdict: good (the ratio at the realistic size: see the
+# scoreboard, examples/README.md).
 #
 #   elixir examples/gorilla_encode.exs                    # agreement + reports
 #   GORILLA_VARIANTS=1 elixir examples/gorilla_encode.exs # also every Elixir variant
@@ -128,18 +128,18 @@
 # Results (PROVISIONAL: taken while two other agents' benchmarks loaded the
 # machine; a quiet-machine run was recorded separately). M-series Mac, OTP 29,
 # Elixir 1.20:
-#   100-point blocks (verdict), 1,000 series: Elixir 4.6-5.1 ms, defk
-#     2.1-2.45 ms: 1.96-2.38x, good in 8 of 8 runs under the 1.9x tie band (one 1.96x
-#     read marginal before it, with best of 7; the script now takes best of 15). Close to the bar:
-#     the headers and CRC32 (0.27 us per block) are the same on both sides,
-#     and packing the list is a third of defk's time. The NIF 6.0-7.2 ms:
-#     defk 2.75-2.9x faster (each NIF call hops to a dirty scheduler).
-#   1M points, one call: Elixir 41.6-44.5 ms, defk 12.6-14.6 ms: 3.07-3.42x;
-#     the NIF 31.5-33.3 ms: defk 2.3-2.5x faster. About half of defk's
+#   100-point blocks (verdict), 1,000 series, and the NIF beside it: see the
+#     scoreboard (examples/README.md). One run read marginal with best of
+#     7; the script now takes best of 15.
+#     The headers and CRC32 (0.27 us per block) are the same on both sides,
+#     and packing the list is a third of defk's time (each NIF call hops to
+#     a dirty scheduler).
+#   1M points, one call, and the NIF: the scoreboard (gorilla_encode_1m).
+#     About half of defk's
 #     time is packing the list, ~6 ms the kernel.
 #   Sweep (block size 100, 630, 4k, 25k, 160k, 1M points, ~1M points
 #     each): 2.25-2.5x, 3.9-4.1x, 4.5-4.7x, 3.5-3.8x, 3.1-3.4x, 2.7-3.3x;
-#     crossover (first size >= 2x) at 100, the smallest. The middle sizes
+#     crossover (first size >= 2x): the scoreboard. The middle sizes
 #     gain most: below them the per-call costs weigh, above them the
 #     packed binary and the output grow by reallocation (not profiled).
 #   On the benchmark process's heap instead of :persistent_term, the

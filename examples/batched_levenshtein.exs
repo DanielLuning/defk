@@ -16,9 +16,9 @@
 # field names), is the first point of the sweep.
 #
 # Expected verdict: marginal (use Elixir). It was pre-registered as good; the
-# optimised Elixir changed it. Earlier runs read 0.86-0.99x (poor or, from
-# 0.95x, marginal); three later runs read 1.30-1.82x, marginal
-# (provisional, loaded machine). The tie band's marginal covers all of them.
+# optimised Elixir changed it. Runs have read poor and marginal (the stored
+# figure: see the scoreboard, examples/README.md). The tie band's marginal
+# covers all of them.
 #
 #   elixir examples/batched_levenshtein.exs                 # agreement + report
 #   LEV_VARIANTS=1 elixir examples/batched_levenshtein.exs  # also every variant
@@ -73,18 +73,18 @@
 # Elixir chunks spread over 10-12): short kernel tasks stay on few schedulers. An :erlang.yield()
 # or a 1 ms sleep before the call did not spread them.
 #
-# Result at 234k words: the best Elixir (Myers in 12 chunks) 3.9-4.2 ms,
-# the best defk (Myers in 12 chunks) 4.3-4.6 ms: 0.86-0.99x, poor (from
-# 0.95x it reads marginal, the tie band; either way: use Elixir). This
+# Result at 234k words: the best Elixir (Myers in 12 chunks) against the
+# best defk (Myers in 12 chunks): see the scoreboard; marginal or poor (the
+# tie band; either way: use Elixir). This
 # follows geo_nearest's rule (the verdict is the fastest each side can
 # answer one query). In one process, the CPU cost of a query, the kernel is
 # 2.4-2.8x (16-18 vs 6.6 ms), at every size from 1k to 234k; the script prints
 # that line beside the verdict. The sweep shows defk at 2.1-4x up to 10k
 # words (Elixir chunks don't pay there) and 0.8-1.2x from 30k up, so the
-# crossover is 1k: at the 1k size defk saves ~0.07 ms per query.
+# crossover is the first size: at the 1k size defk saves ~0.07 ms per query.
 #
-# Native: ex_strsim per pair is 35-38 ms at 234k words, 2.2x slower than
-# Elixir Myers in one process and 8x slower than defk: a DP per pair plus a
+# Native: ex_strsim per pair at 234k words: see the scoreboard. It is slower
+# than Elixir Myers in one process and than defk: a DP per pair plus a
 # NIF call per pair. It does not hurt responsiveness, because each call is
 # short: max tick gap ~2.1 ms for Elixir, defk and ex_strsim alike (one
 # scheduler, 234k words, one process each), the loaded machine's floor.

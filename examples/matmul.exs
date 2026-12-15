@@ -10,7 +10,7 @@
 #   elixir examples/matmul.exs
 #
 # Recommendation (the catalog's): for tensor work use Nx with EXLA, which is
-# 6x faster than defk at 256x256 and 108x at 1024x1024 here; defk fits a
+# faster than defk at 256x256 (see the scoreboard) and 108x at 1024x1024; defk fits a
 # custom loop beside it, and wins only below ~100x100, where EXLA's dispatch
 # and buffer copies outweigh the product. docs/research/nx-boundary.md
 # (branch research/nx-boundary) puts the line here: "Nx is the right tool when the work is whole-tensor,
@@ -61,9 +61,9 @@
 # is ~2.5 GFLOP/s (2 x 256^3 flops): one scalar-width f64 multiply-add per
 # cycle, far below a BLAS.
 #
-# Verdict at 256x256: defk 25x over the best Elixir (good). The native row is
-# Nx with EXLA: defk is 0.16x of it (EXLA 6x faster, 2.1-2.2 vs 13.1-15.5
-# ms), and the gap widens with size: 512: 2.9 vs 106 ms (37x), 1024: 7.7 vs
+# Verdict at 256x256 against the best Elixir, and the native row (Nx with
+# EXLA): see the scoreboard (examples/README.md); good, EXLA ahead. The gap
+# widens with size: 512: 2.9 vs 106 ms (37x), 1024: 7.7 vs
 # 833 ms (108x; ~280 GFLOP/s, XLA's multithreaded SIMD GEMM on all cores).
 # With both operands already resident on EXLA.Backend the 256 product is
 # 0.28 ms, 50x defk. Only at 64x64 does defk win (0.21 vs 0.77 ms from
