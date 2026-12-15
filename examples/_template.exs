@@ -8,6 +8,10 @@
 # Elixir baseline: first pass | optimised. <What was tried to make the Elixir
 # version fast, and what has not been tried yet.>
 #
+# Measured: <figures no report records: the alternatives tried, sweeps,
+# parts>. The report's own figures (ratio, times, native, crossover) are in
+# the scoreboard (examples/README.md): do not repeat them here.
+#
 # Copy this file, keep the shape: Elixir version, defk version, same inputs,
 # a correctness check, then Defk.Bench.report/1 as the last step.
 #
