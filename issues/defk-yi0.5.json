@@ -1,0 +1,15 @@
+{
+  "assignee": "",
+  "blocked_by": [],
+  "blocks": [],
+  "created": "2026-12-15T15:02:36Z",
+  "description": "The scoreboard stores a size sweep for most reports (23 sweep arrays), but no docs table shows them. Add a generated region to examples/README.md (mix defk.docs) with each report's stored sweep. Then change the header pointers that yi0.4 wrote ('the stored sweep: examples/scoreboard.json') to name this table. Owner decision 2026-12-15.",
+  "id": "defk-yi0.5",
+  "labels": [],
+  "parent": "defk-yi0",
+  "priority": 2,
+  "status": "open",
+  "title": "Generated sweep table from scoreboard.json in examples/README.md",
+  "type": "task",
+  "updated_at": "2026-12-15T15:02:36Z"
+}
