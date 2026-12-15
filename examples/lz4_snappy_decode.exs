@@ -134,8 +134,8 @@
 # (The copy-builtin column: load average 150-195, best of 15-25
 # interleaved rounds, the old kernels measured beside the new in the same
 # rounds at 65 / 74-75 us and 4.55 / 4.25 ms; snappyer runs on a dirty
-# scheduler, which the load slowed in some rounds.) So the kernels are
-# 1.2-2x faster than the NIFs people install, and against the same
+# scheduler, which the load slowed in some rounds.) Against the NIFs people
+# install: see the scoreboard (examples/README.md); against the same
 # libraries built with optimisation 0.5-0.7x (snappy) and 0.2-0.35x (lz4):
 # still not the parity the ticket expected. With the per-byte checks gone
 # the cost is per element (about 8 ns per LZ4 sequence, from 13, against
