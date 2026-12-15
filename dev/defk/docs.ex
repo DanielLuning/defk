@@ -5,10 +5,64 @@ defmodule Defk.Docs do
   # text it must hold. A region is a whole file, or the lines between
   # `<!-- NAME:start -->` and `<!-- NAME:end -->` in a Markdown file; the
   # comments render as nothing, in HexDocs and in a dependent's AGENTS.md.
-  # Nothing outside a region is generated.
+  # The task also fills the inline figures (`Defk.Examples.Figures`): one
+  # stored number between two comments inside a line, in a page that is not
+  # in HexDocs. Nothing else is generated.
 
   alias Defk.Examples
-  alias Defk.Examples.{Snapshot, Tables}
+  alias Defk.Examples.{Figures, Snapshot, Tables}
+
+  @doc """
+  `{file, content, new_content}` for every file with a generated region or
+  an inline figure: its regions replaced (`regions/0`), then its figures
+  filled from the stored scoreboard. Raises on a region whose markers are
+  missing, on a figure `Figures.fill/2` cannot fill, and on a figure in a
+  HexDocs page (the `:extras` of the project's docs), where ex_doc would
+  show its comments as text.
+  """
+  def updates do
+    snapshot = snapshot!()
+    regions = regions(snapshot)
+    index = Tables.index(snapshot)
+    figured = for f <- Figures.files(Examples.root()), Figures.any?(File.read!(f)), do: f
+    extras = Enum.map(Mix.Project.config()[:docs][:extras], &Path.join(Examples.root(), &1))
+
+    for file <- Enum.uniq(Enum.map(regions, &elem(&1, 0)) ++ figured) do
+      content = File.read!(file)
+
+      new =
+        Enum.reduce(regions, content, fn
+          {^file, marker, text}, acc -> put!(acc, file, marker, text)
+          _, acc -> acc
+        end)
+
+      new = if file in figured, do: figures!(new, file, file in extras, index), else: new
+      {file, content, new}
+    end
+  end
+
+  defp put!(content, file, marker, text) do
+    case put(content, marker, text) do
+      {:ok, new} -> new
+      {:error, why} -> raise "#{Path.relative_to_cwd(file)}: #{why}"
+    end
+  end
+
+  defp figures!(_content, file, true = _hexdocs?, _index) do
+    raise "#{Path.relative_to_cwd(file)}: a HexDocs page holds no inline figure " <>
+            "(ex_doc shows the comments as text); link the table in examples/README.md"
+  end
+
+  defp figures!(content, file, false, index) do
+    case Figures.fill(content, index) do
+      {:ok, new} ->
+        new
+
+      {:error, problems} ->
+        raise "#{Path.relative_to_cwd(file)}: the figures cannot be filled:\n" <>
+                Enum.map_join(problems, "\n", &("  * " <> &1))
+    end
+  end
 
   @doc """
   The regions, as `{file, marker | :file, text}`:
@@ -28,7 +82,7 @@ defmodule Defk.Docs do
   Raises when the tables cannot be rendered: no stored scoreboard, or a
   problem `Tables.render/2` names.
   """
-  def regions do
+  def regions(snapshot \\ snapshot!()) do
     [
       {"docs/compile-errors.md", "codes", Defk.Errors.reference()},
       {"docs/scope.md", "planned", Defk.Errors.scope(:planned)},
@@ -36,19 +90,20 @@ defmodule Defk.Docs do
       {"usage-rules.md", "planned-hexdocs", Defk.Errors.scope(:planned, :hexdocs)},
       {"usage-rules/language.md", "subset-hexdocs", Defk.Errors.scope(:subset, :hexdocs)},
       {"priv/defk_messages.h", :file, Defk.Messages.header()}
-    ] ++ tables()
+    ] ++ tables(snapshot)
   end
 
-  defp tables do
-    snapshot =
-      case Snapshot.read() do
-        {:ok, s} ->
-          s
+  defp snapshot! do
+    case Snapshot.read() do
+      {:ok, s} ->
+        s
 
-        {:error, why} ->
-          raise "no stored scoreboard (#{why}); run mix defk.examples --bench --all --snapshot"
-      end
+      {:error, why} ->
+        raise "no stored scoreboard (#{why}); run mix defk.examples --bench --all --snapshot"
+    end
+  end
 
+  defp tables(snapshot) do
     blocks =
       case Tables.render(snapshot, Tables.text()) do
         {:ok, blocks} ->
