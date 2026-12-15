@@ -39,8 +39,9 @@ replaces that example's row, and
 repository README from it; the text around the numbers is in
 [`_tables.exs`](_tables.exs). Do not type a measured number into either
 table, or into the notes below: measure again. The notes say what each
-script tried and what to take from it; the numbers behind them are in each
-script's header.
+script tried and what to take from it; the figures no report records
+(alternatives tried, the parts of a call) are in each script's header. A
+report's sweep is stored in [`scoreboard.json`](scoreboard.json).
 
 <!-- scoreboard:start -->
 Measured on Apple M4 Pro (12 logical cores) in 6 runs, from 2026-10-19 to 2026-10-21. The newest at commit `03771114`, OTP 29.0.3, Elixir 1.20.2: `mix defk.examples --bench --only ws_masking,geohash_crc,poor_tiny_calls,utf8_valid --snapshot`. A quiet measurement: other processes used at most 1.0 cores before and after it. A row from an earlier run says when it was measured, and at which commit.
@@ -93,7 +94,8 @@ kernel. The rules are in [How verdicts work](#how-verdicts-work).
 What each script tried on the Elixir side, what it found, and what to take
 from it. A number a report measures is in the scoreboard above, not here;
 the notes keep only figures no report records, and each script's header
-has them in full.
+has them in full. A header names the scoreboard for its reports' own
+figures and does not repeat them.
 
 **Where defk helps**
 
@@ -513,7 +515,7 @@ Tests that changed with it:
 
 1. Copy [`_template.exs`](_template.exs) to `examples/<use_case>.exs` (files starting with `_` are skipped by the runner).
 2. Describe the real job and why people reach for a NIF, in the header.
-3. Write the Elixir version, then optimise it as far as you can. Note in the header what you tried and what you haven't yet.
+3. Write the Elixir version, then optimise it as far as you can. Note in the header what you tried and what you haven't yet. The figures the report measures (the ratio and both times at the realistic size, the native ratio, the crossover, the sweep) go in the scoreboard, not in the header.
 4. Give both versions the same input, in the form a real caller would have.
 5. Compile the kernels with `use Defk, elixir_mode: true` and check in the script that each agrees with its Elixir mode (`Mod.__defk_elixir__(name, args)` against the native call, on small and bad inputs). The option works in a `Mix.install` script; the default call path stays native, so timing is unaffected.
 6. Call `Defk.Bench.report/1` with the `expected` verdict, the `baseline` status and a one-sentence `reason`.

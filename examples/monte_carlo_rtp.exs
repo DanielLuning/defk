@@ -90,9 +90,9 @@
 # the first reel that differs (the kernel too: a branch-free run count was
 # 45 vs 27 ns/spin in the kernel, slower).
 #
-# Verdict at the realistic size, 100M spins on all schedulers: Elixir
-# 1.42-1.49 s, defk 0.43-0.47 s, 3.2-3.3x (three runs). Sweep 1M / 10M /
-# 100M: 1.0-1.1x / 2.8-3.2x / 3.1-3.35x (crossover 10M). At 1M each chunk is ~0.7 ms of kernel work and
+# Verdict at the realistic size, 100M spins on all schedulers: see the
+# scoreboard (examples/README.md). Sweep 1M / 10M /
+# 100M: the stored sweep, examples/scoreboard.json (crossover: the scoreboard). At 1M each chunk is ~0.7 ms of kernel work and
 # the 48 kernel tasks ran on only 2-3 of 12 schedulers (scheduler_id per
 # task), where Elixir tasks spread over all 12; balancing catches up on
 # longer chunks. Scaling, 10M spins, 48 chunks:

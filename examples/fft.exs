@@ -23,17 +23,17 @@
 #   iterative, each stage rebuilds one tuple         3.5 ms    2032-2326 ms  <- sweep, large sizes
 #   textbook in-place loop on :array                 6.0 ms   21637 ms
 #   Nx 0.13.1 Nx.fft, binary backend (*)             7.9 ms    9719 ms
-#   defk                                            0.045 ms     32-34 ms
+#   defk                                            scoreboard   scoreboard
 #
-# so ~62x at n = 4096 (against the recursive variant, the fastest there) and
-# 63-91x at n = 2^20 (against the tuple variant, the fastest there). Runs vary
+# so at n = 4096 see the scoreboard (examples/README.md), and at n = 2^20
+# the stored sweep (against the tuple variant, the fastest there). Runs vary
 # with GC: the ranges are two runs.
 #
 # Realistic size: n = 4096, one audio or metrics frame per call; the verdict
 # is measured there (recursive variant vs defk, best of 20). Beside it the
 # report sweeps 4096, 16384, 65536, 262144 and 2^20 (fastest Elixir variant
-# per size: recursive up to 16384, tuples above; best of 2), giving 50-110x
-# at every size, so the crossover is 4096, the smallest size swept. It also
+# per size: recursive up to 16384, tuples above; best of 2); the sweep and
+# the crossover: examples/scoreboard.json and the scoreboard. It also
 # records the 1 ms-ticker gap on one scheduler for one 2^20-point transform:
 # Elixir ~50 ms max, defk ~2 ms (its yield budget; one run each). There is no
 # native side: Nx is the only established alternative and is not a

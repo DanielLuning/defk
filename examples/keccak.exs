@@ -68,7 +68,7 @@
 #     (every value stays a small integer below 2^59,
 #     so no lane op allocates a bignum)
 #   defk, one kernel call per message                ~0.55 us
-#   defk batch kernel (pack + call + split)          ~0.33-0.35 us
+#   defk batch kernel (pack + call + split)          the scoreboard
 #   ex_keccak, one NIF call per message              ~0.21 us
 #
 # The 32-bit halves are the one big step (about 20x): lanes above 2^59 are
@@ -76,12 +76,12 @@
 # Not tried: bit interleaving (rotates become two 32-bit rotates; it saves
 # no operations on the BEAM), lane complementing (only saves the bnot).
 #
-# Native: ex_keccak 0.7.8 (precompiled tiny-keccak NIF) is about 1.7x
-# faster than the kernel on the 10k x 32 B batch (per-message overhead) and
-# about the same at 16 MB (19.1 vs 20.7 ms, under load); it also blocks its
+# Native: ex_keccak 0.7.8 (precompiled tiny-keccak NIF) on the 10k x 32 B
+# batch: see the scoreboard (examples/README.md). At 16 MB the two are
+# about the same (19.1 vs 20.7 ms, under load); it also blocks its
 # scheduler for the whole 16 MB message (~20 ms gap) where the kernel yields
-# (~2 ms, the ticker's own floor). :crypto's SHA3-256 (OpenSSL) is ~1.7x
-# faster than the kernel. Per-call cost (the tiny-calls lesson): one kernel
+# (~2 ms, the ticker's own floor). :crypto's SHA3-256 (OpenSSL) against the
+# kernel: the keccak_sha3_256 line. Per-call cost (the tiny-calls lesson): one kernel
 # call per 32-byte message costs ~0.1-0.2 us more than the batch; both are
 # far below pure Elixir, so per-call use is fine here.
 

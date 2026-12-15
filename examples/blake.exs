@@ -77,7 +77,7 @@
 #   blake2 1.0.4 (pure Elixir, Hex; lists, Tuple.insert_at)  31-67 ms
 #   Blake.Elixir2b64: unsigned 64-bit words, unrolled         14.4-14.6 ms (first pass)
 #   Blake.Elixir2b: each word as two 32-bit halves, unrolled  1.37-1.43 ms
-#   defk blake2b                                              0.042-0.049 ms
+#   defk blake2b                                              the scoreboard
 #   :crypto.hash(:blake2b, _) (OpenSSL)                       0.050-0.064 ms
 #   blake2_elixir (reference C NIF)                           0.043-0.046 ms
 #
@@ -88,7 +88,7 @@
 #
 #   b3 0.2.1 (pure Elixir, Hex)                               0.598-0.632 ms
 #   Blake.Elixir3: one pass, no structs, list CV stack        0.562-0.583 ms
-#   defk blake3                                               0.054-0.055 ms
+#   defk blake3                                               the scoreboard
 #   blake3 (Rust NIF, NEON)                                   0.033 ms
 #
 # b3 is close to what Elixir can do; this file's loop only drops b3's
@@ -118,10 +118,10 @@
 # one 64 MB hash): both NIFs block their scheduler for the whole hash
 # (BLAKE2b 45-49 ms, BLAKE3 34-37 ms); the kernels yield (2.1-2.7 ms, the
 # loaded ticker's floor); pure Elixir 2.7-3.6 ms (BLAKE3) and 10-11 ms
-# (BLAKE2b halves; not investigated). Speedups over the optimised Elixir:
-# BLAKE2b 31.8-32.7x at 64 KB, 32.5-33.3x at 64 MB, 21-22x at 1 KB; BLAKE3
-# 10.6-10.9x at 64 KB, 10.1x at 64 MB, 8-9x at 1 KB; against :crypto
-# 1.16-1.19x (1.0x at 1 KB).
+# (BLAKE2b halves; not investigated). Speedups over the optimised Elixir at
+# 64 KB, and against :crypto: see the scoreboard. BLAKE2b 32.5-33.3x at 64 MB,
+# 21-22x at 1 KB; BLAKE3 10.1x at 64 MB, 8-9x at 1 KB; against :crypto
+# 1.0x at 1 KB.
 #
 # NUMBERS ARE PROVISIONAL: measured on a loaded machine (other agents' mix
 # ci, benchmarks and stress runs; 1-minute load averages 13-135 on 12 cores).

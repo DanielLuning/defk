@@ -106,13 +106,13 @@
 # Results (PROVISIONAL: taken while two other benchmarks loaded the
 # machine; a quiet-machine run was recorded separately). M-series Mac, OTP 29,
 # Elixir 1.20:
-#   10 ms chunks (verdict): Elixir 2.6-2.7 ms, defk 0.41-0.49 ms: 5.4-6.6x,
-#     good. NativeAdder 0.73-0.75 ms: defk 1.5-1.8x faster.
-#   1 s chunks: Elixir 2.4-2.6 ms, defk 0.31-0.37 ms: 6.6-8.5x; NativeAdder
-#     0.68-0.75 ms: defk 1.9-2.5x faster.
-#   Sweep (chunk 1, 4, 16, 64, 250, 1000 ms): 2.8-3.0x at 1 ms (the call
-#     cost: 48 frames per call), 5.4-5.6x at 4 ms, 6-8x from 16 ms up;
-#     crossover (first size >= 2x) at 1 ms, the smallest size.
+#   10 ms chunks (verdict) and 1 s chunks, against Elixir and against
+#     NativeAdder: see the scoreboard (examples/README.md, pcm_mix and
+#     pcm_mix_1s); good.
+#
+#   Sweep (chunk 1, 4, 16, 64, 250, 1000 ms): the stored sweep,
+#     examples/scoreboard.json (the 1 ms point pays the call cost: 48
+#     frames per call); crossover (first size >= 2x): the scoreboard.
 #   N = 2, 4, 8, 16 at 10 ms: 5.2-5.6x, 6.8-7.4x, 9.3-9.5x, 7.8-10.4x; defk
 #     1.5-2.1x faster than NativeAdder throughout. s16le and s32le alike
 #     (s32le N = 4: Elixir 3.4-3.5, defk 0.45, NativeAdder 1.0 ms). Loud input

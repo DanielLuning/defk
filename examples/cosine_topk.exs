@@ -81,15 +81,15 @@
 #   norms; an algorithm change both sides would get), quantisation (changes
 #   the answer).
 #
-# Verdict at 100k x 384 (provisional): Elixir 48-57 ms, defk 7.2-9.6 ms, so
-# defk is 5.3-7.3x the best Elixir: good. At 1k: Elixir 2.4-2.8 ms (list
-# shards 1.3), defk 0.23 ms (10-12x; 5.7x over the list shards). Sweep (one
-# run): 1k 12x, 2.5k 7.4x, 6.3k 5.7x, 16k 3.9x, 40k 4.8x, 100k 7.3x;
-# crossover (first size at 2x or more): 1k, the smallest measured.
+# Verdict at 100k x 384 (provisional): see the scoreboard (examples/README.md);
+# good. At 1k the list shards take 1.3 ms, defk 0.23 ms (5.7x over the
+# list shards). The stored sweep (1k to 100k): examples/scoreboard.json;
+# crossover (first size at 2x or more): the scoreboard.
+#
 #
 # The other sides at 100k (and 1k), best of 5, ms:
 #
-#   defk, chunks on all schedulers             7.2-9.6   (0.23)
+#   defk, chunks on all schedulers             scoreboard (0.23)
 #   defk, one kernel call                      21.3-21.7 (0.23)
 #   vettore, inner product on unit vectors     12.6-12.7 (0.14-0.16)  <- native
 #   vettore flat_new_cosine                    33.6-34.2 (0.35-0.36)
@@ -99,8 +99,8 @@
 #
 #   defk's 12 chunks are only 2.8x its one call: kernel tasks under
 #   Task.async_stream stay on 2-3 of 12 schedulers.
-#   vettore runs one thread per call: defk with chunks is 1.6-1.7x faster
-#   than it, defk in one call 1.7x slower. Its flat_new_cosine computes
+#   vettore runs one thread per call: against defk with chunks, see the
+#   scoreboard; defk in one call 1.7x slower. Its flat_new_cosine computes
 #   three f64 dot products per row (the query's norm again on every row) and
 #   clones the String id of every row, hence 2.7x its inner-product index.
 #   Nx with EXLA (XLA's multithreaded SIMD dot, the CPU client) is 6-8x

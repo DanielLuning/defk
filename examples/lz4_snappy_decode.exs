@@ -100,7 +100,7 @@
 #     input read by index (binary_part,
 #     :binary.at) instead of matching the rest
 #   defk kernel, byte-store helpers            63-72 us      70-77 us
-#   defk kernel, copy/copy_back builtins       39-46 us      42-49 us
+#   defk kernel, copy/copy_back builtins       scoreboard    scoreboard
 #     (load average 150-195, so provisional)
 #
 # The optimised Elixir times are bimodal (the same lz4 call measured 230 us
@@ -123,10 +123,10 @@
 # Mix.install directory. 64 KB JSON block / 4 MB JSON block:
 #
 #                                    byte stores               copy builtins
-#   defk snappy_decode               63-72 us / 4.5-4.9 ms     39-46 us / 3.2-3.3 ms
+#   defk snappy_decode               63-72 us / 4.5-4.9 ms     scoreboard / 3.2-3.3 ms
 #   snappyer as installed (-O0)      99-184 us / 5.9-6.8 ms    0.12-6.4 ms (dirty waits)
 #   snappyer rebuilt -O2             23-26 us / 1.6 ms         27-95 us / 1.6-1.7 ms
-#   defk lz4_block_decode            70-77 us / 4.1-4.8 ms     42-49 us / 2.7 ms
+#   defk lz4_block_decode            70-77 us / 4.1-4.8 ms     scoreboard / 2.7 ms
 #   lz4_erl as installed (-O0)       92-97 us / 5.2-5.5 ms     96-222 us (two runs)
 #   lz4_erl rebuilt -O3              8-9 us / 0.9 ms           8-12 us / 0.91-0.92 ms
 #   nimble_lz4 (lz4_flex, Rust)      20-24 us / 1.1-2.3 ms     35-98 us / 1.2-1.3 ms
@@ -134,8 +134,8 @@
 # (The copy-builtin column: load average 150-195, best of 15-25
 # interleaved rounds, the old kernels measured beside the new in the same
 # rounds at 65 / 74-75 us and 4.55 / 4.25 ms; snappyer runs on a dirty
-# scheduler, which the load slowed in some rounds.) So the kernels are
-# 1.2-2x faster than the NIFs people install, and against the same
+# scheduler, which the load slowed in some rounds.) Against the NIFs people
+# install: see the scoreboard (examples/README.md); against the same
 # libraries built with optimisation 0.5-0.7x (snappy) and 0.2-0.35x (lz4):
 # still not the parity the ticket expected. With the per-byte checks gone
 # the cost is per element (about 8 ns per LZ4 sequence, from 13, against

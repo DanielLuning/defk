@@ -15,15 +15,15 @@
 #   2. hmac_rounds  HMAC-SHA256 of 1M nonces under one key, expected marginal
 #
 # Measured (M-series Mac, OTP 29, Elixir 1.20, a machine shared with other
-# jobs, load 13-36; three runs):
-#   hash_chain, 10M steps: Elixir 1.01-1.02 s (100-104 ns/step), defk
-#     1.75-1.78 s (175-178 ns/step): 0.57-0.58x, poor. Sweep 1k / 100k / 1M /
-#     10M steps: 0.55-0.61x / 0.56-0.61x / 0.58-0.64x / 0.57-0.59x, no
+# jobs, load 13-36; three runs). The two lines' own figures: see the
+# scoreboard (examples/README.md). Beside them:
+#   hash_chain, poor. Sweep 1k / 100k / 1M /
+#     10M steps: the stored sweep, examples/scoreboard.json; no
 #     crossover. The ratio is flat because both sides are per-step costs.
-#   hmac_rounds, 1M nonces: Elixir 539-615 ms, defk 414-418 ms: 1.3-1.47x,
-#     marginal. Sweep 1 / 100 / 10k / 1M nonces: 0.5x / 0.86-0.91x / 1.1-1.2x
-#     / 1.33-1.47x. Against :crypto.mac per round (1.03-1.09 us) the kernel
-#     would be 2.5x, which is why the baseline matters (below).
+#   hmac_rounds, marginal. Sweep 1 / 100 / 10k / 1M nonces: the stored
+#     sweep, examples/scoreboard.json. Against :crypto.mac per round
+#     (1.03-1.09 us) the kernel would be 2.5x, which is why the baseline
+#     matters (below).
 #
 # Why: :crypto.hash/2 is OpenSSL, whose SHA-256 block function is assembly
 # chosen at run time for the CPU: OpenSSL's crypto/sha/asm/sha512-armv8.pl

@@ -41,22 +41,22 @@
 # for every side) but the kernel per call is still 1.1-1.8x faster than
 # Crux + picosat at every size above 11 variables. The crossover where per
 # call first reaches the 2x bar against the best Elixir solver is between 16
-# variables (1.1-1.6x) and 26 (2.4-2.8x); the sweep below reports 26.
+# and 26 variables (the stored sweep: examples/scoreboard.json).
 #
 # So the verdicts, reported with their lines (what mix defk.examples reads is the first):
 #   1. cdcl_sat_per_call: the Ash-sized per-call drop-in, P = 4 (26-28 vars),
-#      two formulas, pre-registered marginal-or-poor, MEASURED GOOD, 2.5-2.8x
-#      (best Elixir 16.5-17.4 ms vs defk 6.3-6.5 ms per 20 enumerations of each),
-#      1.63-1.70x faster than Crux on picosat. `expected:` is :good, the
+#      two formulas, pre-registered marginal-or-poor, MEASURED GOOD (the
+#      ratios against the best Elixir and against Crux on picosat: see the
+#      scoreboard, examples/README.md). `expected:` is :good, the
 #      measurement, as in cdcl_sat_s1 and per_pair_distance, so that mix defk.examples
 #      does not fail on a claim that was wrong; the pre-registered text is
 #      above. Sweep over formula size attached, crossover reported.
 #   2. cdcl_sat_per_call_tiny: tiny formulas (P = 1-3, 5-11 vars), the
-#      pre-registered "poor": 0.67-0.82x under load (the DPLL sketch solves 5
+#      pre-registered "poor" (the DPLL sketch solves 5
 #      variables in 1.2 us, under the kernel's pack + call + unpack, 1.8 us).
-#      The quiet-machine snapshot (2026-10-13) read 1.27x and
-#      0.71x in two runs minutes apart (Elixir 5.6-9.7 ms vs defk 7.6-7.9 ms
-#      per 200 enumerations: the Elixir side is the noisy one): the line
+#      Runs minutes apart have read on both sides of 1x (the stored
+#      figure: see the scoreboard; the Elixir side is the noisy one):
+#      the line
 #      sits on the 1x line, so `expected:` stays the pre-registered poor and
 #      the script's own check accepts marginal too. The recommendation (stay
 #      in Elixir below ~12 variables) is the same on both sides.
@@ -432,7 +432,7 @@ IO.puts(
 )
 
 # mix defk.examples reads the first DEFK_RESULT line; this script checks the other itself
-# the tiny line sits on the 1x line (0.7-1.3x run to run): poor or marginal, same advice
+# the tiny line sits on the 1x line (it moves run to run): poor or marginal, same advice
 unless r1.correct and r1.verdict == :good and r2.correct and r2.verdict in [:poor, :marginal] do
   IO.puts("cdcl_sat_per_call: a line failed its check or measured another verdict")
   System.halt(1)
