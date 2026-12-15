@@ -10,9 +10,15 @@
   "id": "defk-yi0.1",
   "labels": [],
   "parent": "defk-yi0",
+  "comments": [
+    {
+      "text": "Markers must be refused in HexDocs extras (mix.exs @guides/@reference): raise with the file name. Fields only as use sites need them: speedup, native, elixir_ms, defk_ms.",
+      "timestamp": "2026-12-15T14:26:50Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "mix defk.docs: inline figure markers filled from the scoreboard",
   "type": "task",
-  "updated_at": "2026-12-15T13:58:51Z"
+  "updated_at": "2026-12-15T14:26:50Z"
 }
