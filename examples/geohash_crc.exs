@@ -21,33 +21,33 @@
 # The script exits 1 if any of them is incorrect or measures a different
 # verdict than it expects.
 #
-# Measured (M-series Mac, OTP 29, Elixir 1.20; ranges over three runs):
-#   geohash_encode, 100k points, precision 11: Elixir 14.1-14.4 ms, defk 1.9-2.0
-#     ms: 7.3-7.5x, good (crossover at about 100 points; 1 point: 0.5x). The
-#     geohash package takes 105 ms and the bisecting Elixir 111 ms; a bisecting
+# Measured (M-series Mac, OTP 29, Elixir 1.20; ranges over three runs). Each
+# line's own figures (times, ratio, crossover, the crc NIF): see the
+# scoreboard (examples/README.md). Beside them:
+#   geohash_encode, 100k points, precision 11 (1 point: 0.5x). The geohash
+#     package takes 105 ms and the bisecting Elixir 111 ms; a bisecting
 #     kernel (first version) took 14-31 ms, so the win came from the quantise-
-#     and-spread algorithm, which both sides use (Elixir 111 -> 14 ms, kernel
-#     31 -> 2 ms). Packing two lists into the kernel's input costs another 5.5
-#     ms (7.5 ms total, still 1.9x the Elixir time).
-#   geohash_decode, 100k hashes: Elixir 12.0-12.7 ms, defk 1.2 ms: 10.2-10.5x,
-#     good (the package takes 1.2 s and the bisecting Elixir 53 ms); unpacking
-#     the result to lists adds 2.4 ms.
-#   crc16 / crc64 at 1 MB: 1.7x / 1.65-1.8x over the best Elixir, marginal,
-#     under load; the quiet-machine snapshot (2026-10-13) read
-#     crc64 at 2.16-2.17x (Elixir 4.32 ms vs defk 2.00 ms, 1.12x the crc NIF),
-#     just over the bar, and 1.91x at 16 MB. The line sits on the bar, so its
-#     `expected:` stays the pre-registered marginal and the script's own check
-#     accepts good too (as it accepts marginal for one point per call, which
-#     reads 0.7-0.95x); crc16 stays marginal;
-#     at 16 MB 1.65-1.8x. Elixir 3.3-3.8 ms per MB (about 300 MB/s) against the
-#     kernel's 1.9-2.3 ms (500 MB/s). The crc package NIF: 2.1-3.1 ms (the
-#     kernel is 1.0-1.4x faster). :erlang.crc32: 0.03 ms per MB (35 GB/s, zlib
-#     with CLMUL; another polynomial), the ceiling the table loops cannot
-#     approach. A single integer for CRC-64 state goes bignum and is 10x slower
-#     than two 32-bit halves, which is the Elixir baseline. Slicing-by-N (more
-#     bytes per step) was not tried on either side.
-#   geohash_encode_single, 10k calls of one point: 0.77-0.85x, poor (call cost
-#     and packing two floats; Elixir 1.9-2.4 ms for the 10k).
+#     and-spread algorithm, which both sides use. Packing two lists into the
+#     kernel's input costs another 5.5 ms.
+#   geohash_decode, 100k hashes: the package takes 1.2 s and the bisecting
+#     Elixir 53 ms; unpacking the result to lists adds 2.4 ms.
+#   crc16 / crc64 at 1 MB: crc64 sits on the 2x bar (1.91x at 16 MB on
+#     2026-10-13), so its `expected:` stays the pre-registered marginal and
+#     the script's own check accepts good too (as it accepts marginal for one
+#     point per call); crc16 stays marginal; at 16 MB 1.65-1.8x.
+#     :erlang.crc32: 0.03 ms per MB (35 GB/s, zlib with CLMUL; another
+#     polynomial), the ceiling the table loops cannot approach. A single
+#     integer for CRC-64 state goes bignum and is 10x slower than two 32-bit
+#     halves, which is the Elixir baseline. Slicing-by-N (more bytes per step)
+#     was not tried on either side.
+#   geohash_encode_single, 10k calls of one point: the cost is the call and
+#     packing two floats.
+#
+#
+#
+#
+#
+#
 #
 # Attributes: `@base32 "0123456789bcdefghjkmnpqrstuvwxyz"` does not compile on
 # main yet (module-attribute: "not supported yet"), so the alphabet, the
