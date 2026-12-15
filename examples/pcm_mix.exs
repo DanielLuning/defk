@@ -110,9 +110,9 @@
 #     NativeAdder: see the scoreboard (examples/README.md, pcm_mix and
 #     pcm_mix_1s); good.
 #
-#   Sweep (chunk 1, 4, 16, 64, 250, 1000 ms): 2.8-3.0x at 1 ms (the call
-#     cost: 48 frames per call), 5.4-5.6x at 4 ms, 6-8x from 16 ms up;
-#     crossover (first size >= 2x): the scoreboard.
+#   Sweep (chunk 1, 4, 16, 64, 250, 1000 ms): the stored sweep,
+#     examples/scoreboard.json (the 1 ms point pays the call cost: 48
+#     frames per call); crossover (first size >= 2x): the scoreboard.
 #   N = 2, 4, 8, 16 at 10 ms: 5.2-5.6x, 6.8-7.4x, 9.3-9.5x, 7.8-10.4x; defk
 #     1.5-2.1x faster than NativeAdder throughout. s16le and s32le alike
 #     (s32le N = 4: Elixir 3.4-3.5, defk 0.45, NativeAdder 1.0 ms). Loud input

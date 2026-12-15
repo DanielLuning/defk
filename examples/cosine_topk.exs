@@ -82,14 +82,14 @@
 #   the answer).
 #
 # Verdict at 100k x 384 (provisional): see the scoreboard (examples/README.md);
-# good. At 1k: Elixir 2.4-2.8 ms (list
-# shards 1.3), defk 0.23 ms (10-12x; 5.7x over the list shards). Sweep (one
-# run): 1k 12x, 2.5k 7.4x, 6.3k 5.7x, 16k 3.9x, 40k 4.8x, 100k 7.3x;
+# good. At 1k the list shards take 1.3 ms, defk 0.23 ms (5.7x over the
+# list shards). The stored sweep (1k to 100k): examples/scoreboard.json;
 # crossover (first size at 2x or more): the scoreboard.
+#
 #
 # The other sides at 100k (and 1k), best of 5, ms:
 #
-#   defk, chunks on all schedulers             7.2-9.6   (0.23)
+#   defk, chunks on all schedulers             scoreboard (0.23)
 #   defk, one kernel call                      21.3-21.7 (0.23)
 #   vettore, inner product on unit vectors     12.6-12.7 (0.14-0.16)  <- native
 #   vettore flat_new_cosine                    33.6-34.2 (0.35-0.36)

@@ -106,11 +106,11 @@
 # Result (seven runs of the script, load 12-31, provisional):
 #
 #   byte_histogram, parallel vs parallel (the verdict): see the scoreboard
-#   (examples/README.md); good. One process vs one call: 42.6-46.9
-#   vs 3.58-3.77 ms = 11.4-12.7x (0.39 vs 4.6 GB/s). Sweep, one process vs
-#   one call: 4 KB 24-28x (0.025 vs 0.001 ms), 64 KB 19-23x, 1 MB 17.7-19.4x,
-#   16 MB 11.4-12.5x; the kernel is at least 2x from the smallest size
-#   measured.
+#   (examples/README.md); good. One process vs one call, at 4 KB to
+#   16 MB: the stored sweep, examples/scoreboard.json (0.39 vs 4.6 GB/s
+#   at 16 MB; 0.025 vs 0.001 ms at 4 KB); the kernel is at least 2x from
+#   the smallest size measured.
+#
 #
 #   windowed_entropy, parallel vs parallel (the verdict): see the
 #   scoreboard; good. One process vs one call:

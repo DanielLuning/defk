@@ -890,8 +890,8 @@ r5 =
 results = [r1, r2, r3, r4, r5]
 
 # Three lines sit on a verdict boundary and flip with noise from run to run
-# (crc16 1.7-2.13x and crc64 1.9-2.2x across the 2x bar, one point per call
-# 0.7-0.95x across the 1x line); the recommendation is the same on both
+# (crc16 and crc64 at the 2x bar, one point per call at the 1x line; the
+# stored figures: the scoreboard); the recommendation is the same on both
 # sides, so the check accepts the neighbouring verdict. The first line,
 # which mix defk.examples reads, is held to its claim.
 boundary = [{"crc16", :good}, {"crc64", :good}, {"geohash_encode_single", :marginal}]

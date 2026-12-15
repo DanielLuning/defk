@@ -48,8 +48,8 @@
 # The kernel: allocate the output, fill it four bytes per iteration from the
 # four key bytes (no per-byte index arithmetic), so clang vectorises it; the
 # 0..3 trailing bytes take their key byte by position. It checks the mask
-# range like Bandit's guard. 32-36 GB/s from 64 KiB up, which is memory
-# bandwidth, not the loop (the cost at 125 B is the call, ~0.13 us, which the
+# range like Bandit's guard. An earlier run read memory bandwidth from 64 KiB
+# up; the stored times are slower, cause not measured (the cost at 125 B is the call, ~0.13 us, which the
 # NIF pays too).
 #
 # Agreement, checked on every run (a mismatch raises): the anchor, every
@@ -115,8 +115,8 @@
 # (byte at a time): see the scoreboard (good).
 #
 #
-# Sweep (defk over the hybrid): 125 B 1.25x, 1 KiB 4.8x, 8 KiB 9.3x, 64 KiB
-# 14.3x, 1 MiB 19x, 16 MiB 22.9x; crossover: the scoreboard (the first sweep size
+# Sweep (defk over the hybrid, 125 B to 16 MiB): the stored sweep,
+# examples/scoreboard.json; crossover: the scoreboard (the first sweep size
 # where defk is at least 2x; sizes between 125 B and 1 KiB were not swept).
 # Responsiveness (one scheduler, one 16 MiB frame, 1 ms ticker): Elixir max
 # 2.0 ms (the ticker's floor under load), defk 0.44 ms (the whole call takes
@@ -126,8 +126,8 @@
 #
 # Recommendation: for typical WebSocket traffic (frames under ~1 KiB) keep
 # Bandit's default, which the BEAM already makes fast; the kernel is
-# marginal there. For large binary frames a kernel as primitive_ops_module is 5-20x
-# over the best Elixir (:crypto.exor/2 in the hybrid) and over bandit_native,
+# marginal there. For large binary frames a kernel as primitive_ops_module is good
+# (the scoreboard) over the best Elixir (:crypto.exor/2 in the hybrid) and over bandit_native,
 # which is byte-at-a-time and blocks its scheduler. Whether that is worth
 # native code depends on how much of an app's WebSocket traffic is in large
 # frames.

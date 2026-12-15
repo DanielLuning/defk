@@ -77,7 +77,7 @@
 #   blake2 1.0.4 (pure Elixir, Hex; lists, Tuple.insert_at)  31-67 ms
 #   Blake.Elixir2b64: unsigned 64-bit words, unrolled         14.4-14.6 ms (first pass)
 #   Blake.Elixir2b: each word as two 32-bit halves, unrolled  1.37-1.43 ms
-#   defk blake2b                                              0.042-0.049 ms
+#   defk blake2b                                              the scoreboard
 #   :crypto.hash(:blake2b, _) (OpenSSL)                       0.050-0.064 ms
 #   blake2_elixir (reference C NIF)                           0.043-0.046 ms
 #
@@ -88,7 +88,7 @@
 #
 #   b3 0.2.1 (pure Elixir, Hex)                               0.598-0.632 ms
 #   Blake.Elixir3: one pass, no structs, list CV stack        0.562-0.583 ms
-#   defk blake3                                               0.054-0.055 ms
+#   defk blake3                                               the scoreboard
 #   blake3 (Rust NIF, NEON)                                   0.033 ms
 #
 # b3 is close to what Elixir can do; this file's loop only drops b3's

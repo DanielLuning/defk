@@ -41,7 +41,7 @@
 # for every side) but the kernel per call is still 1.1-1.8x faster than
 # Crux + picosat at every size above 11 variables. The crossover where per
 # call first reaches the 2x bar against the best Elixir solver is between 16
-# variables (1.1-1.6x) and 26 (2.4-2.8x); the sweep below reports 26.
+# and 26 variables (the stored sweep: examples/scoreboard.json).
 #
 # So the verdicts, reported with their lines (what mix defk.examples reads is the first):
 #   1. cdcl_sat_per_call: the Ash-sized per-call drop-in, P = 4 (26-28 vars),
@@ -432,7 +432,7 @@ IO.puts(
 )
 
 # mix defk.examples reads the first DEFK_RESULT line; this script checks the other itself
-# the tiny line sits on the 1x line (0.7-1.3x run to run): poor or marginal, same advice
+# the tiny line sits on the 1x line (it moves run to run): poor or marginal, same advice
 unless r1.correct and r1.verdict == :good and r2.correct and r2.verdict in [:poor, :marginal] do
   IO.puts("cdcl_sat_per_call: a line failed its check or measured another verdict")
   System.halt(1)

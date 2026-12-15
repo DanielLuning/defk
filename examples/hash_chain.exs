@@ -18,10 +18,10 @@
 # jobs, load 13-36; three runs). The two lines' own figures: see the
 # scoreboard (examples/README.md). Beside them:
 #   hash_chain, poor. Sweep 1k / 100k / 1M /
-#     10M steps: 0.55-0.61x / 0.56-0.61x / 0.58-0.64x / 0.57-0.59x, no
+#     10M steps: the stored sweep, examples/scoreboard.json; no
 #     crossover. The ratio is flat because both sides are per-step costs.
-#   hmac_rounds, marginal. Sweep 1 / 100 / 10k / 1M nonces: 0.5x /
-#     0.86-0.91x / 1.1-1.2x / 1.33-1.47x. Against :crypto.mac per round
+#   hmac_rounds, marginal. Sweep 1 / 100 / 10k / 1M nonces: the stored
+#     sweep, examples/scoreboard.json. Against :crypto.mac per round
 #     (1.03-1.09 us) the kernel would be 2.5x, which is why the baseline
 #     matters (below).
 #

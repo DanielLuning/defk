@@ -82,21 +82,21 @@
 #   base64, 1 MB    see the scoreboard (examples/README.md)    good
 #                   (encode 0.23 ms = 4.6 GB/s, decode 0.24-0.25 ms = 5.5-5.8
 #                   GB/s of input); against fast64, the anchor NIF: the
-#                   scoreboard. Sweep 64 KB
-#                   5.0-5.2x, 16 MB 6.4-6.6x. Ticker gap while encoding 64 MB
+#                   scoreboard. The stored sweep (64 KB, 16 MB):
+#                   examples/scoreboard.json. Ticker gap while encoding 64 MB
 #                   on one scheduler: Elixir 6.9-9.3 ms, defk 2.15-2.23 ms,
 #                   fast64 4.2-5.1 ms (defk yields in its loop and zeroes the
 #                   85 MB output in strips; a 1 ms ticker reads about 2 ms
 #                   under load on every side).
 #   hex, 1 MB       see the scoreboard                         good
 #                   (encode 2.6-2.7x over :binary.encode_hex, decode 4.3-4.7x
-#                   over :binary.decode_hex); sweep 64 KB 2.9-3.3x, 16 MB
-#                   3.3-4.0x.
+#                   over :binary.decode_hex); the stored sweep:
+#                   examples/scoreboard.json.
 #   base58, 10k     see the scoreboard                         good
 #   keys per call   (kernel encode 1.7 ms, decode 1.5-1.6 ms). One key per
 #                   call: Elixir 0.86-1.43 us, defk 0.91-1.06 us per round
-#                   trip (sweep: 1 key per call 1.3-1.4x, 100 keys 3.9-4.0x,
-#                   10k keys 2.5-4.1x).
+#                   trip (the stored sweep of 1, 100 and 10k keys per call:
+#                   examples/scoreboard.json).
 #
 # The kernels were 2-2.5x slower when this block was first written
 # (2026-10-09: base64 1.04 ms, hex 1.25 ms, base58 4.8-5.1 ms). For base64

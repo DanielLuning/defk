@@ -68,7 +68,7 @@
 #     (every value stays a small integer below 2^59,
 #     so no lane op allocates a bignum)
 #   defk, one kernel call per message                ~0.55 us
-#   defk batch kernel (pack + call + split)          ~0.33-0.35 us
+#   defk batch kernel (pack + call + split)          the scoreboard
 #   ex_keccak, one NIF call per message              ~0.21 us
 #
 # The 32-bit halves are the one big step (about 20x): lanes above 2^59 are

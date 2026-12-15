@@ -79,9 +79,9 @@
 # follows geo_nearest's rule (the verdict is the fastest each side can
 # answer one query). In one process, the CPU cost of a query, the kernel is
 # 2.4-2.8x (16-18 vs 6.6 ms), at every size from 1k to 234k; the script prints
-# that line beside the verdict. The sweep shows defk at 2.1-4x up to 10k
-# words (Elixir chunks don't pay there) and 0.8-1.2x from 30k up, so the
-# crossover is the first size: at the 1k size defk saves ~0.07 ms per query.
+# that line beside the verdict. The stored sweep: examples/scoreboard.json
+# (Elixir chunks don't pay at the small sizes); the crossover: the
+# scoreboard. At the 1k size defk saves ~0.07 ms per query.
 #
 # Native: ex_strsim per pair at 234k words: see the scoreboard. It is slower
 # than Elixir Myers in one process and than defk: a DP per pair plus a

@@ -48,18 +48,18 @@
 #     tail-recursive dot per element       3.7 ms      333 ms   <- reported
 #   i-k-j on lists (axpy per k, no transpose)  4.3 ms      483 ms
 #   :binary rows/columns, binary-pattern dot   5.4 ms      948 ms
-#   defk matmul (i-k-j)                    0.20 ms      13.4 ms
+#   defk matmul (i-k-j)                    0.20 ms      scoreboard
 #   defk matmul_blocked (64 x 64 tiles)    0.27 ms      13.9 ms
 #   Nx.dot, binary backend                    36 ms     2790 ms
 #   Nx + EXLA, from packed binaries        0.77 ms     2.2 ms   <- native row
 #   Nx + EXLA, operands resident           0.09 ms     0.28 ms
 #
 # The report's sweep (one run per size, Elixir = the reported variant):
-# 64: 4.2 vs 0.21 ms (20x), 256: 320 vs 13.1 ms (24x), 512: 2.7 s vs 103 ms
-# (26x), 1024: 29 s vs 833 ms (35x); the blocked kernel is no faster at 1024
-# (941 ms, one run), so only the plain loop is reported. defk's 13.1 ms at 256
-# is ~2.5 GFLOP/s (2 x 256^3 flops): one scalar-width f64 multiply-add per
-# cycle, far below a BLAS.
+# 64, 256, 512 and 1024: the stored sweep, examples/scoreboard.json; the
+# blocked kernel is no faster at 1024
+# (941 ms, one run), so only the plain loop is reported. defk at 256 does
+# 2 x 256^3 flops in the stored time (the scoreboard): scalar-width f64
+# multiply-adds, far below a BLAS.
 #
 # Verdict at 256x256 against the best Elixir, and the native row (Nx with
 # EXLA): see the scoreboard (examples/README.md); good, EXLA ahead. The gap

@@ -37,9 +37,9 @@
 # Measured (M-series Mac, OTP 29, Elixir 1.20), 16 MB: String.valid? 62 ms
 # (0.27 GB/s), :unicode.characters_to_binary 32 ms (0.52 GB/s, the baseline);
 # the kernel against it: see the scoreboard (examples/README.md). The
-# sweep: 1 KB 0.0 vs 0.002 ms (the kernel's fixed call cost, which includes
-# building the tables, loses on small frames), 64 KB 0.56-0.68x, 1 MB
-# 1.05-1.10x, 16 MB 1.07-1.09x; no crossover to 2x. A marginal edge is not worth
+# stored sweep (1 KB, 64 KB, 1 MB, 16 MB): examples/scoreboard.json. At
+# 1 KB the kernel's fixed call cost, which includes building the tables,
+# loses on small frames; no crossover to 2x. A marginal edge is not worth
 # native code, and a kernel that builds the tables on every call loses on
 # the WebSocket-sized frames this is used for. String.valid? is the
 # recommendation: it is already native and the readable choice (it is 2x

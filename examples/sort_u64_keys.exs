@@ -26,8 +26,8 @@
 # sort_to_list. The measurement disagreed: decoding the sorted result costs
 # 40 ms, but :lists.sort of 1M keys costs 230+ ms, so the kernel still wins
 # the list shape (both lines' ratios: see the scoreboard, examples/README.md).
-# What the list shape does cost is the margin: only the defk side pays the
-# decode. Use defk here when the data is packed; if the
+# What the list shape does cost is the margin: the defk side pays for the
+# decode too. Use defk here when the data is packed; if the
 # keys are already an Elixir list, packing them first costs more than it saves
 # (see poor_list_data), and :lists.sort is the right call.
 #

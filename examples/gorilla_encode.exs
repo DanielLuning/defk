@@ -112,7 +112,7 @@
 #   same, the list first packed to a binary as defk's   5.3-5.6      118-122
 #     is, then <<t::64, h::32, l::32>> matched off it
 #   NIF.nif_gorilla_encode                              6.0-6.2      32.4-32.9
-#   defk                                                2.1-2.4      12.8-13.4
+#   defk                                                scoreboard   scoreboard
 #
 # The big steps are the float's bits as two 32-bit halves (small integers
 # instead of a bignum XOR; zero counts from 256-entry tuples) and appending
@@ -138,7 +138,7 @@
 #     About half of defk's
 #     time is packing the list, ~6 ms the kernel.
 #   Sweep (block size 100, 630, 4k, 25k, 160k, 1M points, ~1M points
-#     each): 2.25-2.5x, 3.9-4.1x, 4.5-4.7x, 3.5-3.8x, 3.1-3.4x, 2.7-3.3x;
+#     each): the stored sweep, examples/scoreboard.json;
 #     crossover (first size >= 2x): the scoreboard. The middle sizes
 #     gain most: below them the per-call costs weigh, above them the
 #     packed binary and the output grow by reallocation (not profiled).

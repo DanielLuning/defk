@@ -84,15 +84,15 @@
 #   CSV, 26 MB      E1 788-845 ms, E2 385-403 ms, E3 (best of 15)
 #                   138.8-143.7 ms; defk against E3: see the scoreboard
 #                   (pass 1 2.8-2.9 ms)                             good
-#                   Sweep 4k rows 2.8-3.5x, 40k 2.7-3.1x, 1.6M 2.75-3.2x.
+#                   Sweep 4k, 40k, 1.6M rows: examples/scoreboard.json.
 #                   Slicing one column out of the packed result in Elixir:
 #                   2.9-3.4 ms.
 #   JSON, 2.2 MB    J1 26.2-27.5 ms, J2 16.4-16.8 ms, J3 13.7-17.1 ms
 #                   (best of 15: 9.0-12.4 ms, median 17.8-19.8; the best
 #                   is a rare run without a GC); defk against J3: the scoreboard
 #                                                                   good
-#                   Sweep (five runs, best of 3, noisy) 1 vector 7.4-9.0x,
-#                   10 vectors 4.1-11.4x, 1000 vectors (22 MB) 4.0-5.5x.
+#                   Sweep 1, 10, 1000 vectors (22 MB; noisy): the stored
+#                   sweep, examples/scoreboard.json.
 #
 # Recommendation: to load numeric CSV or JSON number arrays into packed
 # values, a fused kernel is good against the best Elixir (the scoreboard has
