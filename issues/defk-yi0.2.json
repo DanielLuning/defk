@@ -9,9 +9,15 @@
   "id": "defk-yi0.2",
   "labels": [],
   "parent": "defk-yi0",
+  "comments": [
+    {
+      "text": "HexDocs pages: remove catalog figures and link the table (measuring.md ws_masking, language.md crc32c, scope.md, README prose). Maintainer docs: markers per number, remove number-dependent comparison words.",
+      "timestamp": "2026-12-15T14:26:51Z"
+    }
+  ],
   "priority": 2,
   "status": "open",
   "title": "Hand-written docs: catalog figures through markers, fix the conflicts",
   "type": "task",
-  "updated_at": "2026-12-15T13:56:35Z"
+  "updated_at": "2026-12-15T14:26:51Z"
 }
