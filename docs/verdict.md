@@ -92,6 +92,10 @@ This file keeps no copy of the per-example figures:
 - The current figures, from the latest quiet run of each example, are in
   the scoreboard of [`examples/README.md`](../examples/README.md#scoreboard).
 
+The verdict bars are in that file's
+[How verdicts work](../examples/README.md#how-verdicts-work); the target
+workloads are the fourteen that the tally below names.
+
 The fuzzy_search app is not a scoreboard row: its 7 tests pass, and its own
 measurement (4.4× per query, `/health` p99 10–12 ms against 75–82 ms behind
 a blocking NIF) is in `examples/README.md`.
