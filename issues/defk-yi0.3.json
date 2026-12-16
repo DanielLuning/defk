@@ -13,11 +13,15 @@
     {
       "text": "verdict.md:40 and :45 cite 0.08x/0.28x in the decision table, outside the per-example tables; the text under the Linux/macOS table cites Mac figures too. Use markers or remove; link the accepted figures by a commit permalink.",
       "timestamp": "2026-12-15T13:58:47Z"
+    },
+    {
+      "text": "PR #88. 6.31 prose keeps the accepted run's macOS figures, labelled (deviation named in the PR).",
+      "timestamp": "2026-12-16T10:50:13Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "verdict.md figure tables and the macOS column link to the current table",
   "type": "task",
-  "updated_at": "2026-12-16T10:40:43Z"
+  "updated_at": "2026-12-16T10:50:13Z"
 }
