@@ -6,9 +6,15 @@
   "description": "Owner 2026-12-16: mix ci runs 'mix hex.audit' as a gate (security advisories, retired packages) and 'mix hex.outdated' as a report that never fails. The same PR updates the deps the audit flags today (mint 1.11.0, hpax 1.1.0, yaml_elixir 2.12.2) and carries the uncommitted mix.lock upgrade (igniter 0.8.5, sourceror 1.13.0, spitfire 0.4.3, usage_rules 1.3.0).",
   "id": "defk-rr6",
   "labels": [],
+  "comments": [
+    {
+      "text": "PR opened for the audit gate and outdated report; mix ci passes on the Mac.",
+      "timestamp": "2026-12-16T14:26:07Z"
+    }
+  ],
   "priority": 2,
   "status": "in_progress",
   "title": "CI: mix hex.audit gate and mix hex.outdated report in mix ci",
   "type": "task",
-  "updated_at": "2026-12-16T14:21:52Z"
+  "updated_at": "2026-12-16T14:26:07Z"
 }
