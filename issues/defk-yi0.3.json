@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Daniel Lüning",
   "blocked_by": [
     "defk-yi0.1"
   ],
@@ -16,8 +16,8 @@
     }
   ],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "verdict.md figure tables and the macOS column link to the current table",
   "type": "task",
-  "updated_at": "2026-12-15T13:58:47Z"
+  "updated_at": "2026-12-16T10:40:43Z"
 }
