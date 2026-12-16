@@ -59,7 +59,7 @@ Measured on Apple M4 Pro (12 logical cores) in 6 runs, from 2026-10-19 to 2026-1
 | ✅ | [`hll_update_many`](hll_update_many.exs) (measured 2026-10-19 at `8fa900b7`) | 100k hashes into a p = 14 sketch | **10×** | 7.5× the Rust NIF | the NIF's time is its own packing; fed packed input it is level |
 | ✅ | [`pcm_mix`](pcm_mix.exs) (measured 2026-10-19 at `8fa900b7`) | 4 PCM streams with clip prevention, 10 ms chunks | **9.7×** | 2.7× Membrane's NativeAdder | back-to-back NativeAdder calls are never preempted |
 | ✅ | [`rolling_stats`](rolling_stats.exs) (measured 2026-10-19 at `8fa900b7`) | moving mean/stddev over 1M readings, 12 chunks each side | **9.4×** | – | one process against one call ~34× |
-| ✅ | [`byte_histogram`](byte_histogram.exs) (measured 2026-10-19 at `8fa900b7`) | histogram of 16 MB, 12 chunks each side | **8.4×** | – | windowed entropy 11×; one process vs one call 11–18× |
+| ✅ | [`byte_histogram`](byte_histogram.exs) (measured 2026-10-19 at `8fa900b7`) | histogram of 16 MB, 12 chunks each side | **8.4×** | – | windowed entropy 11×; one process vs one call in the stored sweep |
 | ✅ | [`keccak`](keccak.exs) (measured 2026-10-19 at `8fa900b7`) | Keccak-256 of 10k × 32 B per call | **7.7×** | 0.63× ex_keccak | the NIF blocks its scheduler on a 16 MB message; SHA3-256 against `:crypto` is 0.81× |
 | ✅ | [`image_blur`](image_blur.exs) (measured 2026-10-19 at `8fa900b7`) | grayscale + 3×3 box blur, 1080p, 12 bands each side | **7.4×** | – | one process against one call 26–29× |
 | ✅ | [`codecs`](codecs.exs) (measured 2026-10-19 at `684a3592`) | base64 round trip of 1 MB | **6.1×** | 4.2× fast64 | hex 4.4×, base58 3.5× per batch; one key per call is about as fast as Elixir |

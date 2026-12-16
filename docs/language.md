@@ -755,7 +755,7 @@ Which implementation runs, and what it costs, depends on the CPU:
 
 | Target | `crc32c/3` runs | Measured, 4 MB, three streams |
 |---|---|---|
-| arm64 macOS (every Apple CPU) | the CRC32C instruction | 0.15 ms (27 GB/s), 0.9x crc32cer, 17x Elixir slicing-by-8 |
+| arm64 macOS (every Apple CPU) | the CRC32C instruction | the `hashes_crc32c` row of the [scoreboard](https://github.com/DanielLuning/defk/blob/main/examples/README.md#scoreboard), against crc32cer and Elixir slicing-by-8 |
 | arm64 Linux with the CRC extension (all ARMv8.1 and later, most v8.0 servers; `getauxval(AT_HWCAP) & HWCAP_CRC32`) | the CRC32C instruction | 0.19 ms (GCC 14, Debian, in a Linux VM on the same M4; the table 0.72 ms); no Linux arm64 hardware timed |
 | x86-64 with SSE4.2 (every x86-64 CPU since 2008; checked with CPUID) | `crc32` | compiled and checked, not timed on x86 hardware |
 | anything else, or `DEFK_PORTABLE_BUILTINS=1` | a slicing-by-8 table step | 0.68-0.70 ms (6 GB/s), 3.8x Elixir |

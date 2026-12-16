@@ -301,6 +301,9 @@ end
 
 The WebSocket masking example in the catalog,
 [`examples/ws_masking.exs`](https://github.com/DanielLuning/defk/blob/main/examples/ws_masking.exs),
-is the measured case: at 125-byte frames the kernel is only 1.2x faster than
-the best Elixir version, at 1 KiB it is about 5x faster, and at 1 MiB about
-19x.
+is the measured case: the kernel's lead over the best Elixir version is
+smallest at 125-byte frames and grows with the frame size. Its rows in the
+[scoreboard](https://github.com/DanielLuning/defk/blob/main/examples/README.md#scoreboard)
+hold the figures, and
+[`examples/scoreboard.json`](https://github.com/DanielLuning/defk/blob/main/examples/scoreboard.json)
+holds the stored sweep over frame sizes.

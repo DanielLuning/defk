@@ -17,6 +17,10 @@ Each entry has:
 - **numbers** and the **conditions** they hold under;
 - a small **sketch** of the fast and the slow spelling, taken from the source;
 - the **source** (example file, ticket, commit) so you can re-check it;
+- where the catalog stores a row of the same quantity (same size, same two
+  sides), a **current** line with the stored figures, which `mix defk.docs`
+  fills from `examples/scoreboard.json`. A stored sweep point is not
+  repeated: the line points to `examples/scoreboard.json`;
 - a **status**:
   - *measured*: a recorded run with no load noted. Most of these are single
     runs or a few runs on a developer machine, not a quiet-machine snapshot;
@@ -30,6 +34,11 @@ schedulers, performance and efficiency cores), OTP 29 and Elixir 1.20, and
 the kernels are built by Apple clang. Times are best of N runs from
 `Defk.Bench` or the example's own timer. Numbers are tied to these versions:
 when OTP or Elixir changes, re-check the entries you rely on.
+
+The typed figures in an entry are that entry's own run, under its
+conditions, and they stay as they were measured: the entry's reasoning
+rests on them. When they differ from the current line, the current line is
+the catalog's figure; the typed one is the record of the run.
 
 Commits are the last commit that touched the source file when this guide was
 written. Example headers are the primary record; this guide points at them
@@ -144,6 +153,8 @@ the "second GC" in the ticket has to be a minor one.
   just before the call is young, and a caller that builds its input per call
   pays the copy on both sides; the examples that run their own
   `:erlang.garbage_collect()` loops (not through `Defk.Bench`) are unchanged.
+- **Current:** the stored row at 100k: Elixir <!-- fig elixir_ms:hll_update_many -->3.25 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:hll_update_many -->0.316 ms<!-- /fig -->, <!-- fig speedup:hll_update_many -->10×<!-- /fig -->.
 - **Source:** `defk-9p6.27`, `defk-9p6.15` comment 2026-10-10, [`hll_update_many.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hll_update_many.exs), `lib/defk/bench.ex`.
 - **Status:** provisional (loaded machine); the mechanism is verified by heap counters, not by wall time.
 
@@ -155,6 +166,8 @@ Without it the Elixir side regrows its heap after every forced GC.
   4-10 ms instead of 2.5 ms at 1 s chunks; the Membrane plugin 40-70 ms
   without it, ~20 ms with it.
 - **Conditions:** under load; `min_heap_size` 32 MB, applied to every side.
+- **Current:** the stored Elixir sides, with the heap: <!-- fig elixir_ms:pcm_mix -->2.65 ms<!-- /fig --> at 10 ms
+  chunks, <!-- fig elixir_ms:pcm_mix_1s -->2.62 ms<!-- /fig --> at 1 s chunks.
 - **Source:** [`pcm_mix.exs`](https://github.com/DanielLuning/defk/blob/main/examples/pcm_mix.exs) (6b894ed), `defk-9p6.14` comment 2026-10-10.
 - **Status:** provisional.
 
@@ -174,6 +187,10 @@ Elixir job can use every scheduler.
   `geo_nearest`: 14x over one Elixir process, 3.2-3.9x over Elixir on all
   schedulers.
 - **Conditions:** image_blur and rolling_stats under load.
+- **Current:** the stored rows, both sides in parallel: `image_blur` <!-- fig speedup:image_blur -->7.4×<!-- /fig -->
+  (Elixir <!-- fig elixir_ms:image_blur -->9.62 ms<!-- /fig -->, defk <!-- fig defk_ms:image_blur -->1.30 ms<!-- /fig -->); `rolling_stats` Elixir
+  in 12 chunks <!-- fig elixir_ms:rolling_stats -->10.3 ms<!-- /fig -->, defk in one call <!-- fig defk_ms:rolling_stats -->1.09 ms<!-- /fig -->,
+  <!-- fig speedup:rolling_stats -->9.4×<!-- /fig -->; `geo_nearest` over Elixir on all schedulers <!-- fig speedup:geo_nearest -->3.2×<!-- /fig -->.
 - **Source:** [`image_blur.exs`](https://github.com/DanielLuning/defk/blob/main/examples/image_blur.exs) (4355011), [`rolling_stats.exs`](https://github.com/DanielLuning/defk/blob/main/examples/rolling_stats.exs) (7bfbe4c), [`geo_nearest.exs`](https://github.com/DanielLuning/defk/blob/main/examples/geo_nearest.exs) (baf7d5f), `defk-9p6.6`, `defk-9p6.7`, `defk-9p6.8`.
 - **Status:** provisional (image_blur, rolling_stats); measured (geo_nearest).
 
@@ -193,6 +210,9 @@ Elixir job can use every scheduler.
   instead of ~13. `geo_nearest`'s coarse-grid prefilter: Elixir 0.14 ms,
   defk 0.017 ms (8x), against 3.2-3.9x for the full scan.
 - **Conditions:** batched_levenshtein under load; fuzzy_search's "before" numbers under load (load average 5-90), its cut-off numbers on a quiet machine (2026-10-13), its Myers numbers under load (load average 4-7, 2026-10-15).
+- **Current:** the stored rows: `batched_levenshtein` at 234k words <!-- fig speedup:batched_levenshtein -->1.5×<!-- /fig -->
+  (Elixir <!-- fig elixir_ms:batched_levenshtein -->4.21 ms<!-- /fig -->, defk <!-- fig defk_ms:batched_levenshtein -->2.73 ms<!-- /fig -->);
+  `geo_nearest`, the full scan, <!-- fig speedup:geo_nearest -->3.2×<!-- /fig -->.
 - **Source:** [`batched_levenshtein.exs`](https://github.com/DanielLuning/defk/blob/main/examples/batched_levenshtein.exs) (27b5a8c), `defk-9p6.11`; [`fuzzy_search/README.md`](https://github.com/DanielLuning/defk/blob/main/examples/fuzzy_search/README.md) (4b8d17d), `defk-8i4`, `defk-klw`, `defk-l2g`; [examples/README.md](https://github.com/DanielLuning/defk/blob/main/examples/README.md) geo_nearest row.
 - **Status:** provisional (batched_levenshtein, fuzzy_search Myers); measured (fuzzy_search DP cut-off, geo_nearest grid).
 
@@ -208,6 +228,7 @@ Elixir job can use every scheduler.
   since `defk-upc`, 6.2, so no longer near the line);
   `gorilla_encode` 1.96-2.38x was marginal in 1 run of 8.
 - **Conditions:** loaded runs (load average 5-90 across sessions).
+- **Current:** the stored `codecs_hex` row at 1 MB: <!-- fig speedup:codecs_hex -->4.4×<!-- /fig -->.
 - **Source:** `defk-wnu` (1.10), `defk-9p6.24` (closed: `Defk.Bench` verdicts have a 5% tie band below each threshold), `defk-9p6.13`/`.15`/`.16` comments.
 - **Status:** provisional.
 
@@ -611,6 +632,11 @@ Each is from one example; numbers as in the source.
 In `gorilla_encode` a word buffer and two passes were within 5% of the
 appended-bitstring baseline: no gain.
 
+**Current:** the stored Elixir sides of the fast cells at their reports'
+sizes: `image_dither` <!-- fig elixir_ms:image_dither -->121 ms<!-- /fig -->, `matmul` at 256 <!-- fig elixir_ms:matmul -->290 ms<!-- /fig -->,
+`fft` at 4096 <!-- fig elixir_ms:fft -->4.10 ms<!-- /fig -->, `pcm_mix` <!-- fig elixir_ms:pcm_mix -->2.65 ms<!-- /fig -->, `gorilla_encode`
+<!-- fig elixir_ms:gorilla_encode -->5.93 ms<!-- /fig --> and at 1M points <!-- fig elixir_ms:gorilla_encode_1m -->54.9 ms<!-- /fig -->.
+
 ### 2.14 BLAKE2b in Elixir: halves give 10x; BLAKE3's 32-bit words need no trick
 
 The 2.4 rule again, on a 64-bit hash with 12 unrolled rounds: two 32-bit
@@ -626,6 +652,9 @@ already in small integers, and the kernel's lead is 3x smaller.
   31.8-32.7x at 64 KB (21-22x at 1 KB, 32.5-33.3x at 64 MB), BLAKE3
   10.6-10.9x (8-9x at 1 KB, 10.1x at 64 MB).
 - **Conditions:** best of 5-9 interleaved rounds, under load (load averages 13-135).
+- **Current:** the stored rows at 64 KB: BLAKE2b Elixir <!-- fig elixir_ms:blake -->1.22 ms<!-- /fig -->,
+  <!-- fig speedup:blake -->32×<!-- /fig -->; BLAKE3 Elixir <!-- fig elixir_ms:blake3 -->0.487 ms<!-- /fig -->, <!-- fig speedup:blake3 -->9.9×<!-- /fig -->. The 1 KB and
+  64 MB sizes are stored sweeps, in `examples/scoreboard.json`.
 - **Source:** [`blake.exs`](https://github.com/DanielLuning/defk/blob/main/examples/blake.exs), `defk-52v.2`.
 - **Status:** provisional.
 
@@ -711,6 +740,11 @@ No OTP BIF counts bytes.
 - **Conditions:** 16 MB, half random bytes and half text; best of 5 in two
   interleaved rounds (variants), best of 9 (`Defk.Bench`, seven runs);
   under load (load average 12-31 on 12 cores).
+- **Current:** the stored rows, 16 MB in 12 chunks each side: `byte_histogram`
+  Elixir <!-- fig elixir_ms:byte_histogram -->7.82 ms<!-- /fig -->, defk <!-- fig defk_ms:byte_histogram -->0.932 ms<!-- /fig -->, <!-- fig speedup:byte_histogram -->8.4×<!-- /fig -->;
+  `windowed_entropy` Elixir <!-- fig elixir_ms:windowed_entropy -->12.4 ms<!-- /fig -->, defk <!-- fig defk_ms:windowed_entropy -->1.12 ms<!-- /fig -->,
+  <!-- fig speedup:windowed_entropy -->11×<!-- /fig -->. One process against one call is a stored sweep, in
+  `examples/scoreboard.json`.
 - **Source:** [`byte_histogram.exs`](https://github.com/DanielLuning/defk/blob/main/examples/byte_histogram.exs), `defk-9p6.28`; the cold test that asked for it, `docs/cold-tests/hexdocs-entropy.md` (`defk-djy.9`).
 - **Status:** provisional.
 
@@ -748,6 +782,8 @@ Blocking literals in the watches and local minimisation of learned clauses
 helped both sides (seed 3: 31,773 to 24,241 conflicts).
 
 - **Conditions:** load 3.5-7.7, four runs; OTP 29, Elixir 1.20.2.
+- **Current:** the stored `cdcl_sat_s4` row (n = 200, three seeds): Elixir
+  <!-- fig elixir_ms:cdcl_sat_s4 -->1485 ms<!-- /fig -->, defk <!-- fig defk_ms:cdcl_sat_s4 -->215 ms<!-- /fig -->, <!-- fig speedup:cdcl_sat_s4 -->6.9×<!-- /fig -->.
 - **Source:** [`cdcl_sat.exs`](https://github.com/DanielLuning/defk/blob/main/examples/cdcl_sat.exs) (`SatEx.Cdcl`, header), `defk-52v.15`.
 - **Status:** provisional.
 
@@ -784,6 +820,9 @@ appends each f64 to one binary. Building on the library's terms costs more.
 - **Kernel shape:** one byte-at-a-time state machine beat a loop over the
   fields with an `Enum.reduce_while` per field's digits by 15%.
 - **Conditions:** M-series Mac, eight runs; the last passed the quiet test.
+- **Current:** the stored rows: CSV Elixir <!-- fig elixir_ms:numeric_loader_csv -->142 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:numeric_loader_csv -->51.8 ms<!-- /fig -->, <!-- fig speedup:numeric_loader_csv -->2.7×<!-- /fig -->; JSON Elixir
+  <!-- fig elixir_ms:numeric_loader_json -->9.16 ms<!-- /fig -->, defk <!-- fig defk_ms:numeric_loader_json -->2.27 ms<!-- /fig -->, <!-- fig speedup:numeric_loader_json -->4.0×<!-- /fig -->.
 - **Source:** [`numeric_loader.exs`](https://github.com/DanielLuning/defk/blob/main/examples/numeric_loader.exs), `defk-9p6.21`.
 - **Status:** measured (the last run); the variant lines provisional.
 
@@ -852,6 +891,8 @@ they are reduction-counted, so they already keep the scheduler responsive.
   880 MB/s for one pattern, 527 MB/s for five.
 - **Conditions:** best of 5 (report runs 15); load not recorded. Research
   numbers single runs, noisy machine.
+- **Current:** the stored row: Elixir <!-- fig elixir_ms:poor_substring_search -->4.97 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:poor_substring_search -->4.35 ms<!-- /fig -->, <!-- fig speedup:poor_substring_search -->1.1×<!-- /fig -->.
 - **Source:** [`poor_substring_search.exs`](https://github.com/DanielLuning/defk/blob/main/examples/poor_substring_search.exs) (a00f961), `defk-9p6.23`; [`string-workloads.md`](https://github.com/DanielLuning/defk/blob/main/docs/research/string-workloads.md).
 - **Status:** measured; research provisional.
 - **Also:** `:binary.matches/3` with a `scope` over one packed blob matched
@@ -889,6 +930,8 @@ compiled = :binary.compile_pattern(needle)   # once, e.g. in :persistent_term
   29.6 ms (1.05-1.09x). Research on a 15.9 MB mostly ASCII/Latin input:
   463 MB/s against 2,057 MB/s.
 - **Conditions:** best of 5, load not recorded; research a single run, noisy machine.
+- **Current:** the stored row at 16 MB: Elixir <!-- fig elixir_ms:utf8_valid -->27.7 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:utf8_valid -->26.3 ms<!-- /fig -->, <!-- fig speedup:utf8_valid -->1.1×<!-- /fig -->.
 - **Source:** [`utf8_valid.exs`](https://github.com/DanielLuning/defk/blob/main/examples/utf8_valid.exs) (eddafd8), `defk-9p6.22`; [`string-workloads.md`](https://github.com/DanielLuning/defk/blob/main/docs/research/string-workloads.md).
 - **Status:** measured; research provisional.
 
@@ -922,6 +965,8 @@ For GB/s validation wrap simdutf8; a scalar kernel cannot beat the BIF by much.
   portable-C SHA-256 kernel loses the chain (0.57-0.58x); a from-scratch
   SHA3-256 kernel is 0.71x of `:crypto.hash(:sha3_256, m)`.
 - **Conditions:** hash_chain under load (load 13-36); keccak load not recorded.
+- **Current:** the stored rows: `hash_chain` <!-- fig speedup:hash_chain -->0.57×<!-- /fig -->, `keccak_sha3_256`
+  <!-- fig speedup:keccak_sha3_256 -->0.81×<!-- /fig -->.
 - **Source:** [`hash_chain.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hash_chain.exs) (df9258e), `defk-9p6.18`; [`keccak.exs`](https://github.com/DanielLuning/defk/blob/main/examples/keccak.exs) (f81c2cd), `defk-52v.1`.
 - **Status:** provisional (hash_chain); measured (keccak).
 
@@ -983,6 +1028,8 @@ defp key(k, n), do: key(<<k::binary, k::binary>>, n)
 - **Conditions:** matmul (Elixir, defk) and fft load not recorded; matmul
   EXLA rows 2026-10-15 under load (load average ~3.3 on 12 cores, one
   unrelated BEAM at 100% of a core); cosine under load.
+- **Current:** the stored rows: `matmul` at 256 Elixir <!-- fig elixir_ms:matmul -->290 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:matmul -->9.45 ms<!-- /fig -->, defk at <!-- fig native:matmul -->0.21×<!-- /fig --> of EXLA; `cosine_topk` defk <!-- fig defk_ms:cosine_topk -->3.90 ms<!-- /fig -->.
 - **Source:** [`matmul.exs`](https://github.com/DanielLuning/defk/blob/main/examples/matmul.exs), [`fft.exs`](https://github.com/DanielLuning/defk/blob/main/examples/fft.exs), [`cosine_topk.exs`](https://github.com/DanielLuning/defk/blob/main/examples/cosine_topk.exs), `defk-9p6.3`, `defk-9p6.13`, `defk-7tk`, [`nx-boundary.md`](https://github.com/DanielLuning/defk/blob/main/docs/research/nx-boundary.md).
 - **Status:** measured (matmul Elixir and defk, fft); provisional (matmul EXLA rows, cosine).
 
@@ -997,6 +1044,9 @@ Elixir answer for BLAKE2b; BLAKE3 is not in OpenSSL.
   `:crypto` 50.1-56.2 ms, kernel 43.2-48.3 ms. The kernel is 1.16-1.19x
   (marginal; 1.0x at 1 KB).
 - **Conditions:** under load (load averages 13-135).
+- **Current:** the stored row at 64 KB: `:crypto` <!-- fig elixir_ms:blake_crypto -->0.044 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:blake_crypto -->0.038 ms<!-- /fig -->, <!-- fig speedup:blake_crypto -->1.2×<!-- /fig -->. The 1 KB and 64 MB sizes are stored
+  sweeps, in `examples/scoreboard.json`.
 - **Source:** [`blake.exs`](https://github.com/DanielLuning/defk/blob/main/examples/blake.exs), `defk-52v.2`.
 - **Status:** provisional.
 
@@ -1021,6 +1071,8 @@ Elixir below about a million elements.
   kernel 0.4 ms.
 - **Conditions:** M-series Mac, OTP 29, Elixir 1.20.2, Nx and EXLA 0.13.1
   CPU; two runs, one beside a `mix ci`.
+- **Current:** the stored row at 64k: Elixir <!-- fig elixir_ms:threshold_cross -->0.015 ms<!-- /fig -->, defk
+  <!-- fig defk_ms:threshold_cross -->0.006 ms<!-- /fig -->.
 - **Source:** [`threshold_cross.exs`](https://github.com/DanielLuning/defk/blob/main/examples/threshold_cross.exs), `defk-9p6.29`; [`nx-boundary.md`](https://github.com/DanielLuning/defk/blob/main/docs/research/nx-boundary.md).
 - **Status:** provisional.
 
@@ -1097,6 +1149,9 @@ slice; Elixir uses that many in about 5 us.
   `image_blur`: 12 bands 9.1-11.5 ms against ~140 ms in one process. 1BRC:
   12-13x from 12 schedulers (`par_atomics` against `seq_atomics`).
 - **Conditions:** cosine, rolling_stats, image_blur under load; one_brc load not recorded.
+- **Current:** the stored Elixir sides, in one chunk per scheduler:
+  `cosine_topk` <!-- fig elixir_ms:cosine_topk -->49.8 ms<!-- /fig -->, `rolling_stats` <!-- fig elixir_ms:rolling_stats -->10.3 ms<!-- /fig -->,
+  `image_blur` <!-- fig elixir_ms:image_blur -->9.62 ms<!-- /fig -->.
 - **Source:** [`cosine_topk.exs`](https://github.com/DanielLuning/defk/blob/main/examples/cosine_topk.exs), [`rolling_stats.exs`](https://github.com/DanielLuning/defk/blob/main/examples/rolling_stats.exs), [`image_blur.exs`](https://github.com/DanielLuning/defk/blob/main/examples/image_blur.exs), [`one_brc/elixir.exs`](https://github.com/DanielLuning/defk/blob/main/examples/one_brc/elixir.exs).
 - **Status:** provisional; one_brc measured.
 
@@ -1112,6 +1167,7 @@ Task.async_stream(chunks, fn {start, k} -> run(binary_part(bin, start * 8, (k + 
   over one task per scheduler 4.4 ms (and slower at every size). Batched
   Levenshtein: below ~10k words one process beats 12 chunks.
 - **Conditions:** under load.
+- **Current:** the stored `hll_update_many` Elixir side, one process: <!-- fig elixir_ms:hll_update_many -->3.25 ms<!-- /fig -->.
 - **Source:** [`hll_update_many.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hll_update_many.exs) (variant E8), [`batched_levenshtein.exs`](https://github.com/DanielLuning/defk/blob/main/examples/batched_levenshtein.exs).
 - **Status:** provisional.
 
@@ -1130,6 +1186,8 @@ Task.async_stream(chunks, fn {start, k} -> run(binary_part(bin, start * 8, (k + 
   defk's lead 5.3x / 4.5x / 3.8x / 3.2x / 2.9x. Elixir on a one-scheduler VM
   is slower per spin than one process on a 12-scheduler VM (185 vs 109 ns),
   not investigated.
+- **Current:** the 12-scheduler sizes are the stored sweep, in
+  `examples/scoreboard.json`; the other scheduler counts are not stored.
 - **Source:** [`monte_carlo_rtp.exs`](https://github.com/DanielLuning/defk/blob/main/examples/monte_carlo_rtp.exs) (ff2fcd6).
 - **Status:** measured.
 
@@ -1138,6 +1196,8 @@ Task.async_stream(chunks, fn {start, k} -> run(binary_part(bin, start * 8, (k + 
 - **Numbers:** `geo_nearest`: one kernel call ~1.0-1.3 ms; K chunked kernel
   calls (K = 2..24) 0.9-1.3 ms, no gain. `rolling_stats`: defk in 12 chunks
   1.5-2.3 ms against ~1.9 ms for one call.
+- **Current:** the stored one-call defk sides: `geo_nearest` <!-- fig defk_ms:geo_nearest -->1.06 ms<!-- /fig -->,
+  `rolling_stats` <!-- fig defk_ms:rolling_stats -->1.09 ms<!-- /fig -->.
 - **Source:** [`geo_nearest.exs`](https://github.com/DanielLuning/defk/blob/main/examples/geo_nearest.exs), [`rolling_stats.exs`](https://github.com/DanielLuning/defk/blob/main/examples/rolling_stats.exs).
 - **Status:** measured (geo_nearest); provisional (rolling_stats).
 
@@ -1228,6 +1288,9 @@ def spin(n), do: __defk_native_spin__(n, :erlang.statistics(:total_run_queue_len
   disagree (see 8.2, open questions).
 - **Conditions:** results snapshot "noisy, single runs"; ws_masking under load;
   `poor_tiny_calls` quiet, its stored scoreboard row (2026-10-21, `03771114`).
+- **Current:** the stored rows: `poor_tiny_calls` <!-- fig speedup:poor_tiny_calls -->0.29×<!-- /fig --> (Elixir
+  <!-- fig elixir_ms:poor_tiny_calls -->13.3 ms<!-- /fig -->, defk <!-- fig defk_ms:poor_tiny_calls -->45.5 ms<!-- /fig -->); the `hashes` SipHash
+  batch, defk <!-- fig defk_ms:hashes_siphash24 -->0.074 ms<!-- /fig -->.
 - **Source:** [results snapshot](https://github.com/DanielLuning/defk/blob/main/docs/project.md#results-snapshot), [`poor_tiny_calls.exs`](https://github.com/DanielLuning/defk/blob/main/examples/poor_tiny_calls.exs), [`ws_masking.exs`](https://github.com/DanielLuning/defk/blob/main/examples/ws_masking.exs), [`hashes.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hashes.exs).
 - **Status:** measured; ws_masking provisional. The per-call figure is
   superseded by 5.13: 11-13 ns for a kernel without a loop, 37 ns for a
@@ -1284,6 +1347,9 @@ is often most of it.
 - **Conditions:** `poor_list_data` quiet, its stored scoreboard row
   (2026-10-19, `8fa900b7`); hll and gorilla under load; others load not
   recorded.
+- **Current:** the stored rows: `poor_list_data` <!-- fig speedup:poor_list_data -->0.07×<!-- /fig --> (Elixir
+  <!-- fig elixir_ms:poor_list_data -->5.27 ms<!-- /fig -->, defk <!-- fig defk_ms:poor_list_data -->72.6 ms<!-- /fig -->); `hll_update_many`'s whole
+  call <!-- fig defk_ms:hll_update_many -->0.316 ms<!-- /fig -->.
 - **Source:** [`poor_list_data.exs`](https://github.com/DanielLuning/defk/blob/main/examples/poor_list_data.exs), [`hll_update_many.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hll_update_many.exs), [`gorilla_encode.exs`](https://github.com/DanielLuning/defk/blob/main/examples/gorilla_encode.exs), [`geohash_crc.exs`](https://github.com/DanielLuning/defk/blob/main/examples/geohash_crc.exs).
 - **Status:** measured; hll and gorilla provisional. The first version of
   this entry gave `poor_list_data` as 0.35-0.37x (about 3x slower), from a
@@ -1318,6 +1384,9 @@ If you must pack, see 2.2.
   - `utf8_valid`: at 1 KB the kernel's fixed cost (tables built per call)
     loses, 0.56-0.68x at 64 KB.
 - **Conditions:** hash_chain under load; others load not recorded.
+- **Current:** the stored `geohash_encode_single` row (10k calls)
+  <!-- fig speedup:geohash_encode_single -->1.6×<!-- /fig -->; the base58, HMAC and `utf8_valid` sizes are
+  stored sweeps, in `examples/scoreboard.json`.
 - **Source:** [`per_pair_distance.exs`](https://github.com/DanielLuning/defk/blob/main/examples/per_pair_distance.exs), [`geohash_crc.exs`](https://github.com/DanielLuning/defk/blob/main/examples/geohash_crc.exs), [`codecs.exs`](https://github.com/DanielLuning/defk/blob/main/examples/codecs.exs), [`hash_chain.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hash_chain.exs), [`utf8_valid.exs`](https://github.com/DanielLuning/defk/blob/main/examples/utf8_valid.exs).
 - **Status:** measured; hash_chain provisional. The geohash break-even size is contradictory (see 8.2, open questions).
 
@@ -1327,6 +1396,9 @@ If you must pack, see 2.2.
   ms against 300-380 ms); decoded to a list 2.3-2.7x (the decode is 40 ms).
   `batched_levenshtein`: converting the 234k distances to a list costs
   ~1.0 ms of 6.7 ms.
+- **Current:** the stored rows of 1M keys: packed in and out <!-- fig speedup:sort_packed -->6.0×<!-- /fig -->
+  (Elixir <!-- fig elixir_ms:sort_packed -->355 ms<!-- /fig -->, defk <!-- fig defk_ms:sort_packed -->59.5 ms<!-- /fig -->); decoded to a list
+  <!-- fig speedup:sort_to_list -->3.8×<!-- /fig -->.
 - **Source:** [`sort_u64_keys.exs`](https://github.com/DanielLuning/defk/blob/main/examples/sort_u64_keys.exs) (ad7b46b), [`batched_levenshtein.exs`](https://github.com/DanielLuning/defk/blob/main/examples/batched_levenshtein.exs).
 - **Status:** measured; batched_levenshtein provisional.
 
@@ -1597,6 +1669,11 @@ which the BEAM's own NIF call and the term decoding are 6.
 - **Conditions:** M-series Mac, 12 schedulers, OTP 29, Elixir 1.20.2, Apple
   clang, on battery; other processes at 0.1-0.8 cores (the ps quiet test)
   before each block; before and after are two runs of the same script.
+- **Current:** the stored rows: `ws_masking` at 125 B <!-- fig speedup:ws_masking -->1.5×<!-- /fig --> (Elixir
+  <!-- fig elixir_ms:ws_masking -->1.66 ms<!-- /fig -->, defk <!-- fig defk_ms:ws_masking -->1.13 ms<!-- /fig -->), over bandit_native
+  <!-- fig native:ws_masking -->1.2×<!-- /fig -->, crossover <!-- fig crossover:ws_masking -->1024 B<!-- /fig -->; `geohash_encode_single` defk
+  <!-- fig defk_ms:geohash_encode_single -->1.66 ms<!-- /fig -->, <!-- fig speedup:geohash_encode_single -->1.6×<!-- /fig -->; `poor_tiny_calls`
+  <!-- fig speedup:poor_tiny_calls -->0.29×<!-- /fig -->; `utf8_valid` <!-- fig speedup:utf8_valid -->1.1×<!-- /fig -->.
 - **Source:** `defk-25s`, [`bench/call_cost.exs`](https://github.com/DanielLuning/defk/blob/main/bench/call_cost.exs), [`bench/call_cost_nif.c`](https://github.com/DanielLuning/defk/blob/main/bench/call_cost_nif.c); `defk_now_us` in [`priv/defk_runtime.h`](https://github.com/DanielLuning/defk/blob/main/priv/defk_runtime.h).
 - **Status:** measured.
 
@@ -1702,6 +1779,8 @@ names each kept bounds check and the fact that would drop it. See
   `base = max(j * m, 0)` and `i <- 0..(min(m, length(bufs) - base) - 1)//1`
   is check-free (not measured yet).
 - **Conditions:** under load.
+- **Current:** the stored `codecs_base64` row, the 1 MB round trip: defk
+  <!-- fig defk_ms:codecs_base64 -->0.465 ms<!-- /fig -->, <!-- fig speedup:codecs_base64 -->6.1×<!-- /fig -->.
 - **Source:** [`cosine_topk.exs`](https://github.com/DanielLuning/defk/blob/main/examples/cosine_topk.exs), `defk-n7k`; `defk-upc` comment 2026-10-10; [`pcm_mix.exs`](https://github.com/DanielLuning/defk/blob/main/examples/pcm_mix.exs), `defk-siy`; `defk-qdz` (`test/linear_facts_test.exs`).
 - **Status:** provisional. Since facts from conditions (`defk-b38`, 6.34),
   `defk-9za`'s rolling difference and `defk-siy`'s second loop
@@ -2152,6 +2231,9 @@ kernel ties phc-winner-argon2's portable `ref.c` one lane against one lane.
   Masking the scratch's indices with `band(..., 127)` changed nothing.
 - **Conditions:** under load (load averages 14-38); argon2_elixir 4.1.3
   builds `ref.c` (no SSE) with `cc -O3`.
+- **Current:** the stored `argon2_one_lane` row (t=2, 16 MiB, one lane)
+  <!-- fig speedup:argon2_one_lane -->0.94×<!-- /fig -->; the other one-lane sizes are the stored `argon2`
+  sweep, in `examples/scoreboard.json`.
 - **Source:** [`argon2.exs`](https://github.com/DanielLuning/defk/blob/main/examples/argon2.exs) (header), `defk-52v.9`.
 - **Status:** provisional.
 
@@ -2222,6 +2304,9 @@ crc32cer, does on arm64.
 - **Conditions:** Apple M4 Pro, Apple clang 21, OTP 29, load averages 25-40
   (other agents running); the rows of one run are timed one after the
   other.
+- **Current:** the stored `hashes_crc32c` row at 4 MB: Elixir <!-- fig elixir_ms:hashes_crc32c -->3.00 ms<!-- /fig -->,
+  defk <!-- fig defk_ms:hashes_crc32c -->0.147 ms<!-- /fig -->, <!-- fig speedup:hashes_crc32c -->20×<!-- /fig -->, defk at <!-- fig native:hashes_crc32c -->0.82×<!-- /fig -->
+  of crc32cer. The 1k 32-byte keys are a stored sweep, in `examples/scoreboard.json`.
 - **Source:** [`hashes.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hashes.exs), `defk-ulk.4`.
   - arm64 Linux, Debian with GCC 14 in a podman VM on the same M4 (the
     `getauxval` check picks the instruction; `crc32c_test.exs` passes
@@ -2810,6 +2895,8 @@ else: 0))`; it now says `if first < 0 and n > 0, do: raise(ArgumentError,
   `length(m) == n * dim` state the shape.
 - **Conditions:** M-series Mac, load 2.7-4.6 on 12 cores (compiler time),
   2.8-4.9 (run times); provisional.
+- **Current:** the stored `pcm_mix` rows: 10 ms chunks defk <!-- fig defk_ms:pcm_mix -->0.274 ms<!-- /fig -->,
+  <!-- fig speedup:pcm_mix -->9.7×<!-- /fig -->; 1 s chunks defk <!-- fig defk_ms:pcm_mix_1s -->0.200 ms<!-- /fig -->, <!-- fig speedup:pcm_mix_1s -->13×<!-- /fig -->.
 - **Source:** `defk-pvt`, `defk-n7k`; soundness:
   `test/product_facts_test.exs` (generated row-stride, negative-stride and
   quotient kernels; every dropped bounds and overflow check checked at the
@@ -3225,6 +3312,9 @@ c = if i > 2, do: b, else: a
   EXLA 6-8x faster than defk. Keccak: ex_keccak (tiny-keccak) is ~1.7x faster
   than the kernel on 10k x 32-byte messages (per-message overhead) and level
   at 16 MB (19.1 vs 20.7 ms, under load).
+- **Current:** the stored rows: defk at <!-- fig native:hashes_crc32c -->0.82×<!-- /fig --> of crc32cer (4 MB);
+  `hash_chain` <!-- fig speedup:hash_chain -->0.57×<!-- /fig --> of `:crypto`; `keccak` at <!-- fig native:keccak -->0.63×<!-- /fig --> of
+  ex_keccak (10k x 32 B). Keccak at 16 MB is a stored sweep, in `examples/scoreboard.json`.
 - **Source:** [`hashes.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hashes.exs), [`hash_chain.exs`](https://github.com/DanielLuning/defk/blob/main/examples/hash_chain.exs), [`cosine_topk.exs`](https://github.com/DanielLuning/defk/blob/main/examples/cosine_topk.exs), [`keccak.exs`](https://github.com/DanielLuning/defk/blob/main/examples/keccak.exs).
 - **Status:** measured; hash_chain, cosine, the keccak 16 MB comparison provisional.
 
@@ -3290,6 +3380,8 @@ normal schedulers instead ([`beam-nifs.md`](https://github.com/DanielLuning/defk
   calls pay the hop: gorilla_stream's dirty NIF is 2.75-2.9x slower than the
   kernel at 100-point blocks.
 - **Conditions:** 1BRC under load (load average ~21), best of 3; Rust 1.94.1, rustler 0.37.4.
+- **Current:** the stored `gorilla_encode` row at 100-point blocks: defk at
+  <!-- fig native:gorilla_encode -->4.2×<!-- /fig --> of gorilla_stream's NIF.
 - **Source:** [`one_brc/rustler.exs`](https://github.com/DanielLuning/defk/blob/main/examples/one_brc/rustler.exs), `defk-n4r.8`, [`gorilla_encode.exs`](https://github.com/DanielLuning/defk/blob/main/examples/gorilla_encode.exs).
 - **Status:** provisional.
 
@@ -3303,6 +3395,9 @@ normal schedulers instead ([`beam-nifs.md`](https://github.com/DanielLuning/defk
   of 45-49 ms (BLAKE2b) and 34-37 ms (BLAKE3) on a 64 MB hash, against
   2.1-2.7 ms for the kernels.
 - **Conditions:** under load (load averages 13-135).
+- **Current:** the stored rows at 64 KB: BLAKE3 at <!-- fig native:blake3 -->0.61×<!-- /fig --> of the `blake3`
+  package, BLAKE2b at <!-- fig native:blake -->1.0×<!-- /fig --> of blake2_elixir. The 64 MB size is a stored
+  sweep, in `examples/scoreboard.json`.
 - **Source:** [`blake.exs`](https://github.com/DanielLuning/defk/blob/main/examples/blake.exs), `defk-52v.2`.
 - **Status:** provisional.
 
@@ -3346,6 +3441,9 @@ sequence.
   normal schedulers): 235-285 vs 275-589 ms, so with every core busy the
   threads buy less. One lane: level (6.19).
 - **Conditions:** under load (load averages 14-38).
+- **Current:** the stored `argon2` row at the defaults: argon2_elixir
+  <!-- fig elixir_ms:argon2 -->18.9 ms<!-- /fig -->, defk <!-- fig defk_ms:argon2 -->69.6 ms<!-- /fig -->, <!-- fig speedup:argon2 -->0.27×<!-- /fig -->. The 256 MiB size is
+  a stored sweep, in `examples/scoreboard.json`.
 - **Source:** [`argon2.exs`](https://github.com/DanielLuning/defk/blob/main/examples/argon2.exs), `defk-52v.9`, `defk-52v.17`.
 - **Status:** provisional.
 
@@ -3463,6 +3561,9 @@ costs as much as the splits.
   on a normal scheduler. JSON to terms is not measured.
 - **Conditions:** M-series Mac, OTP 29, Elixir 1.20.2; four runs with a
   fresh process, five before in a long-lived one.
+- **Current:** the stored `tape_csv` row: the best Elixir <!-- fig elixir_ms:tape_csv -->274 ms<!-- /fig -->, the
+  cleaned copy <!-- fig defk_ms:tape_csv -->131 ms<!-- /fig -->, <!-- fig speedup:tape_csv -->2.1×<!-- /fig -->; defk at <!-- fig native:tape_csv -->0.38×<!-- /fig --> of
+  rusty_csv.
 - **Source:** [`tape_csv.exs`](https://github.com/DanielLuning/defk/blob/main/examples/tape_csv.exs), `defk-9p6.30`.
 - **Status:** measured (the stored run, quiet); the rest provisional.
 
