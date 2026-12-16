@@ -13,11 +13,15 @@
     {
       "text": "HexDocs pages: remove catalog figures and link the table (measuring.md ws_masking, language.md crc32c, scope.md, README prose). Maintainer docs: markers per number, remove number-dependent comparison words.",
       "timestamp": "2026-12-15T14:26:51Z"
+    },
+    {
+      "text": "Owner 2026-12-16: performance.md: every figure that is the same size and the same two sides as a stored row or sweep point becomes a marker (row) or a pointer to examples/scoreboard.json (sweep point); the entry's Conditions says so. Other quantities, other machines, before-values stay. 6.31 is yi0.3's (PR #88). Survey scripts: per-entry scan.",
+      "timestamp": "2026-12-16T10:55:58Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Hand-written docs: catalog figures through markers, fix the conflicts",
   "type": "task",
-  "updated_at": "2026-12-16T10:40:44Z"
+  "updated_at": "2026-12-16T10:55:58Z"
 }
