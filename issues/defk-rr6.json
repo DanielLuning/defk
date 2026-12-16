@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Daniel Lüning",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-12-16T14:21:51Z",
@@ -7,8 +7,8 @@
   "id": "defk-rr6",
   "labels": [],
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "CI: mix hex.audit gate and mix hex.outdated report in mix ci",
   "type": "task",
-  "updated_at": "2026-12-16T14:21:51Z"
+  "updated_at": "2026-12-16T14:21:52Z"
 }
