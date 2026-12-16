@@ -22,8 +22,15 @@ the path, the toolchain.
 
 `ci/run.sh <label> ci.test` runs `mix ci.test`: the compile and the tests,
 without the lint steps (format, docs, Credo, Dialyzer, ex_dna, reach, the
-usage rules check, the Hex build). The lint steps give the same answer on
-every machine, so one machine runs them.
+usage rules check, the Hex build, the Hex audit). The lint steps give the
+same answer on every machine, so one machine runs them.
+
+`mix ci` ends with two dependency steps, which need hex.pm. `mix hex.audit`
+fails the run when a locked package has a security advisory or is retired:
+update the package, or acknowledge an advisory that cannot be fixed yet in
+the `:hex` project config (`mix help hex.audit`). `mix hex.outdated` prints
+the top-level packages that have newer versions; it never fails the run, as
+an upstream release would otherwise fail every pull request.
 
 ## The three paths
 
