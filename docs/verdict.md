@@ -37,12 +37,12 @@ answer. Every row names the example that measured it.
 
 | Your job | Use | Why |
 |---|---|---|
-| The data is lists, maps, strings or other terms, and stays so | **Elixir** | packing a list costs more than the whole `Enum.sum` (`poor_list_data`, 0.08×); a kernel cannot build terms (`out_of_scope_word_count`) |
-| A BIF or `:crypto`, `:zlib`, `:binary`, `String` or `:re` already does it natively | **Elixir** | they are C or hardware instructions already: UTF-8 validation 1.05×, substring search 1.1×, SHA-256 0.55×, CRC32 (`:erlang.crc32`) 100× faster than any table loop |
+| The data is lists, maps, strings or other terms, and stays so | **Elixir** | packing a list costs more than the whole `Enum.sum` (`poor_list_data`, <!-- fig speedup:poor_list_data -->0.07×<!-- /fig -->); a kernel cannot build terms (`out_of_scope_word_count`) |
+| A BIF or `:crypto`, `:zlib`, `:binary`, `String` or `:re` already does it natively | **Elixir** | they are C or hardware instructions already: UTF-8 validation <!-- fig speedup:utf8_valid -->1.1×<!-- /fig -->, substring search <!-- fig speedup:poor_substring_search -->1.1×<!-- /fig -->, SHA-256 <!-- fig speedup:hash_chain -->0.57×<!-- /fig -->, CRC32 (`:erlang.crc32`) 100× faster than any table loop |
 | Whole-tensor numerics, linear algebra, gradients, or an app already on Nx with EXLA | **Nx** | EXLA is 6-8× faster than defk on a plain dot-product top-k and expected to win matmul; defk fits a custom loop beside Nx, not instead of it |
-| Wrapping an existing library: parsers that produce terms, databases, big codecs, crypto with secrets, memory-hard hashing | **a binding** (Rustler, Zigler, elixir_make) | the value is the library; Argon2's C runs its lanes on threads (0.25×); constant time is not a kernel property (`examples/README.md`, "Where a wrapper is the right choice") |
-| A loop over packed bytes or numbers with no native equivalent, called with at least a few microseconds of work and a kilobyte or so of input | **defk** | hashes 209×, FFT 73×, BLAKE 32×, image ops 7-14×, HLL 10×, PCM 8.6×, codecs 6.9×, decoders 5×; checked, yielding, bit-exact with Elixir mode |
-| The same, but one call per element or per tiny item | **Elixir, or batch it** | a call costs 13 ns against 2 ns for an Elixir call (`poor_tiny_calls` 0.28×); per-pair string distance pays only from ~8-byte strings; batch SAT solves are 2-4× per-call |
+| Wrapping an existing library: parsers that produce terms, databases, big codecs, crypto with secrets, memory-hard hashing | **a binding** (Rustler, Zigler, elixir_make) | the value is the library; Argon2's C runs its lanes on threads (<!-- fig speedup:argon2 -->0.27×<!-- /fig -->); constant time is not a kernel property (`examples/README.md`, "Where a wrapper is the right choice") |
+| A loop over packed bytes or numbers with no native equivalent, called with at least a few microseconds of work and a kilobyte or so of input | **defk** | hashes <!-- fig speedup:hashes_xxh64 -->203×<!-- /fig -->, FFT <!-- fig speedup:fft -->82×<!-- /fig -->, BLAKE <!-- fig speedup:blake -->32×<!-- /fig -->, image blur <!-- fig speedup:image_blur -->7.4×<!-- /fig --> and resize <!-- fig speedup:image_resize -->14×<!-- /fig -->, HLL <!-- fig speedup:hll_update_many -->10×<!-- /fig -->, PCM <!-- fig speedup:pcm_mix -->9.7×<!-- /fig -->, base64 <!-- fig speedup:codecs_base64 -->6.1×<!-- /fig -->, Snappy <!-- fig speedup:snappy_decode -->5.1×<!-- /fig --> and LZ4 <!-- fig speedup:lz4_block_decode -->5.7×<!-- /fig --> decode; checked, yielding, bit-exact with Elixir mode |
+| The same, but one call per element or per tiny item | **Elixir, or batch it** | a call costs 13 ns against 2 ns for an Elixir call (`poor_tiny_calls` <!-- fig speedup:poor_tiny_calls -->0.29×<!-- /fig -->); per-pair string distance pays only from ~8-byte strings; batch SAT solves are 2-4× per-call |
 | A job a hand-written NIF does today, on a normal scheduler, that must not block it | **defk** | the WebSocket, PCM, Keccak, BLAKE and SAT NIFs block their scheduler 9-44 ms per call (picosat 1.3 s on hard 3-SAT); the kernels stay within 0.5 ms of the idle tick gap |
 | Decoding untrusted input of a simple format (Snappy, LZ4) | **defk if safety and yielding matter, the C NIF if throughput does** | every access checked, 6,000 fuzz inputs raise or agree; the libraries built -O2 are 1.5-5× faster than the kernel |
 | Something that needs state kept in native memory between calls, SIMD intrinsics, strings as values, or a Windows build | **not defk today** | see [Limitations](#limitations) |
@@ -61,7 +61,7 @@ answer. Every row names the example that measured it.
   `+swt very_low` (`examples/README.md`, Measuring correctly, rule 7).
 - Comparing with a first-pass Elixir baseline: the fuzzy-search app's 4.4×
   is against an unoptimised baseline; with Myers bit-parallel in Elixir the
-  same job is 1.7× (`batched_levenshtein`). Optimise Elixir first.
+  same job is <!-- fig speedup:batched_levenshtein -->1.5×<!-- /fig --> (`batched_levenshtein`). Optimise Elixir first.
 - A `good` on a loaded machine: the snapshot's quiet-machine figures moved
   several results by 20-50% against earlier loaded runs, in both directions.
 
@@ -81,103 +81,24 @@ size the script declares; "vs native" is defk against the anchor package's
 own NIF; the tick gap is the worst wait of a 1 ms ticker on one scheduler
 while each side runs once (the idle floor on this machine is about 2 ms).
 
-### Scoreboard
+### Figures
 
-One row per example, sorted by verdict and speedup. ✅ good (defk is at
-least 1.9× the best Elixir), 🟡 marginal (0.95–1.9×: use Elixir), ❌ poor,
-⛔ out of scope. **T** marks a target workload (a job reproduced from a named
-package and measured against its NIF); the others are supporting examples,
-which illustrate but do not count towards the verdict.
+This file keeps no copy of the per-example figures:
 
-| | | Example | The job | defk vs best Elixir | vs the package's NIF |
-|---|---|---|---|---|---|
-| ✅ | T | hashes | xxHash64 of 4 MB | **209×** | SipHash level with its NIF; CRC32C 0.9× of crc32cer |
-| ✅ | | fft | 4096-point FFT, FIR over audio | **73×** | – |
-| ✅ | T | blake | BLAKE2b-512 of 64 KB | **32×** | 1.02× blake2_elixir |
-| ✅ | T | matmul | 256×256 f64 | **19×** | 151× Nx binary backend (EXLA expected to win) |
-| ✅ | | image_ops | resize 1080p → 480×270 | **14×** | – |
-| ✅ | T | cdcl_sat | Crux's scenario enumeration, 109 vars | **13×** | 4.2× picosat |
-| ✅ | T | cosine_topk | top-10 of 100k × 384 f32 | **13×** | 3.1× vettore (Nx + EXLA 6–8× faster than defk) |
-| ✅ | | rolling_stats | 1M readings, 12 chunks | **11×** | – |
-| ✅ | | geohash_crc | encode 100k points | **11×** | – |
-| ✅ | T | hll_update_many | 100k hashes into p = 14 | **10×** | 7.3× the Rust NIF |
-| ✅ | T | pcm_mix | 4 streams, 10 ms chunks | **8.6×** | 1.9× NativeAdder |
-| ✅ | | byte_histogram | 16 MB, 12 chunks | **7.8×** | – |
-| ✅ | | image_blur | 1080p, 12 bands | **7.3×** | – |
-| ✅ | T | keccak | 10k × 32 B per call | **7.0×** | 0.64× ex_keccak |
-| ✅ | T | codecs | base64 of 1 MB | **6.9×** | 4.3× fast64 |
-| ✅ | | sort_u64_keys | 1M packed keys | **6.2×** | – |
-| ✅ | T | lz4_snappy_decode | Snappy block of 64 KB | **5.0×** | 2.5× snappyer as installed (-O0) |
-| ✅ | | per_pair_distance | 50k pairs, one call each | **4.0×** | – |
-| ✅ | | geo_nearest | 10 nearest of 500k | **3.3×** | – |
-| ✅ | | monte_carlo_rtp | 100M spins | **3.0×** | – |
-| ✅ | T | cdcl_sat_per_call | one solve per call, 26–28 vars | **2.8×** | 1.7× picosat |
-| ✅ | T | gorilla_encode | 100-point blocks | **2.4×** | 3.9× gorilla_stream |
-| 🟡 | T | batched_levenshtein | 234k words, 12 chunks | 1.7× | 13.6× ex_strsim per pair |
-| 🟡 | | poor_substring_search | 64-byte needle in 16 MB | 1.1× | – |
-| 🟡 | | utf8_valid | 16 MB | 1.05× | – |
-| 🟡 | T | ws_masking | 125-byte frames | 1.0× | 0.87× bandit_native |
-| ❌ | | hash_chain | 10M SHA-256 steps | 0.55× | – |
-| ❌ | | poor_tiny_calls | one call per element | 0.28× | – |
-| ❌ | T | argon2 | argon2_elixir's defaults | 0.25× | lane for lane level |
-| ❌ | | poor_list_data | data as a list | 0.08× | – |
-| ⛔ | | out_of_scope_word_count | strings in, a map out | – | – |
+- The accepted run's figures, as accepted on 2026-10-14 (the scoreboard
+  and the measured figures with sizes, times, tick gaps and crossovers),
+  are in this file at commit `fb5bc6a8`:
+  [Workload results at acceptance](https://github.com/DanielLuning/defk/blob/fb5bc6a8bf2c7ccf822a61e9787ed58f7a74587d/docs/verdict.md#workload-results).
+- The current figures, from the latest quiet run of each example, are in
+  the scoreboard of [`examples/README.md`](../examples/README.md#scoreboard).
+
+The verdict bars are in that file's
+[How verdicts work](../examples/README.md#how-verdicts-work); the target
+workloads are the fourteen that the tally below names.
 
 The fuzzy_search app is not a scoreboard row: its 7 tests pass, and its own
 measurement (4.4× per query, `/health` p99 10–12 ms against 75–82 ms behind
 a blocking NIF) is in `examples/README.md`.
-
-### Measured figures
-
-**Target workloads** (jobs reproduced from a named package, measured
-against its Elixir version and its NIF):
-
-| Workload | Realistic size | Verdict | Speedup | Elixir ms | defk ms | vs native | Tick gap ms, max / p99 | Crossover |
-|---|---|---|---|---|---|---|---|---|
-| ws_masking | 125 B frames (the largest 7-bit length), 10,000 frames per timed run | marginal | 1.01x | 1.797 | 1.781 | 0.87x (bandit_native 0.1.2, Rust, byte at a time) | elixir 2.016 / 2.016; defk 2.222 / 2.222; native 9.088 / 9.088 | 1024 B |
-| pcm_mix | N = 4 streams, 48 kHz stereo s16le, 10 ms chunks (1 s of audio: 100 mix calls + flush) | good | 8.56x | 3.346 | 0.391 | 1.87x (membrane_audio_mix_plugin 0.16.5 NativeAdder) | elixir 3.225 / 3.166; defk 2.098 / 2.098; native 41.591 / 41.591 | 1 ms |
-| hll_update_many | 100000 pre-hashed u64s into a p = 14 sketch | good | 10.08x | 3.466 | 0.344 | 7.33x (ex_data_sketch 0.10.3 Backend.Rust, DirtyCpu above 10k hashes) | elixir 2.274 / 2.274; defk 2.012 / 2.012; native 1.988 / 1.988 | 100 |
-| cosine_topk | 100k x 384 f32, k = 10 | good | 12.68x | 51.277 | 4.043 | 3.13x (vettore 0.3.5 flat, inner product on unit vectors) | elixir 2.109 / 2.072; defk 2.03 / 2.03; native 2.002 / 2.002 | 1000 |
-| batched_levenshtein | 234454 words (a dictionary), one 12-byte query | marginal | 1.73x | 4.562 | 2.64 | 13.55x (ex_strsim 0.1.0, Rust strsim, per pair via Enum.map) | elixir 2.027 / 2.027; defk 2.197 / 2.197; native 2.156 / 2.156 | 1000 |
-| gorilla_encode | 100-point blocks (a Gorilla/Prometheus chunk), 1,000 series per timed run, one call each | good | 2.41x | 5.874 | 2.436 | 3.88x (gorilla_stream 3.0.3 NIF) | elixir 2.751 / 2.751; defk 2.373 / 2.373; native 2.032 / 2.032 | 100 pts |
-| hashes (xxHash64) | one 4 MB message | good | 208.75x | 37.157 | 0.178 | the script's other lines: SipHash level with the siphash NIF, CRC32C 0.84-0.91x of crc32cer | - | 1k x 32 B |
-| codecs (base64) | 1 MB | good | 6.87x | 3.6 | 0.524 | 4.26x (fast64 0.1.3) | elixir 7.187 / 7.187; defk 2.279 / 2.279; native 4.307 / 4.307 | 65536 |
-| keccak | 10k x 32 B messages per call | good | 6.97x | 24.519 | 3.519 | 0.64x (ex_keccak 0.7.8, tiny-keccak) | elixir 2.132 / 2.123; defk 2.16 / 2.16; native 19.293 / 19.293 | 10k x 32 B, one call each |
-| blake (BLAKE2b) | one 64 KB message (content hashing, dedup) | good | 32.1x | 1.348 | 0.042 | 1.02x (blake2_elixir 0.9.0, reference C) | elixir 8.717 / 6.924; defk 2.418 / 2.418; native 44.142 / 44.142 | 1 KB |
-| lz4_snappy_decode (Snappy) | 64 KB block (JSON-like events) | good | 5.03x | 0.196 | 0.039 | 2.51x (snappyer 1.2.10 as installed, -O0) | elixir 2.029 / 2.029; defk 1.847 / 1.847; native 2.001 / 2.001 | 4 KB |
-| cdcl_sat | Crux.satisfying_scenarios on an Ash-shaped formula, P = 12 policies (109 vars, 280 clauses) | good | 12.88x | 221.529 | 17.195 | 4.22x (Crux 0.1.4 + picosat_elixir 0.2.3) | - | - |
-| cdcl_sat_per_call | Crux.satisfying_scenarios on two Ash-shaped formulas, P = 4 policies (26-28 vars), the kernel called once per solve, 20 enumerations each | good | 2.79x | 17.131 | 6.137 | 1.7x (picosat_elixir 0.2.3) | - | P=4 seed 1, 26 vars |
-| argon2 | argon2_elixir's defaults: t_cost 3, m_cost 64 MiB, parallelism 4, 32-byte tag | poor | 0.25x | 18.112 | 73.321 | - (the C runs its four lanes on threads; lane for lane the kernel is level) | elixir 2.009 / 2.009; defk 2.287 / 2.195 | none |
-| matmul | 256x256 | good | 18.56x | 321.917 | 17.343 | 150.76x (Nx 0.13.1 binary backend; EXLA, not measured here, is expected to win) | - | 64 |
-
-**Supporting examples** (not tied to a package; they illustrate but do not
-count towards the verdict):
-
-| Example | Realistic size | Verdict | Speedup | Elixir ms | defk ms | Tick gap ms, max / p99 | Crossover |
-|---|---|---|---|---|---|---|---|
-| rolling_stats | 1M readings, 12 chunks each side | good | 10.72x | 10.431 | 0.973 | - | - |
-| geo_nearest | 10 nearest of 500k locations | good | 3.32x | 3.529 | 1.064 | - | - |
-| image_blur | 1080p, 12 row bands each side | good | 7.29x | 10.157 | 1.393 | - | - |
-| image_ops (resize) | 1080p to 480x270 | good | 13.63x | 19.101 | 1.401 | - | - |
-| fft | n = 4096 | good | 73.36x | 4.475 | 0.061 | elixir 50.382 / 5.801; defk 2.235 / 2.235 | 4096 |
-| byte_histogram | 16 MB, 12 chunks each side | good | 7.78x | 7.823 | 1.006 | - | 4096 |
-| monte_carlo_rtp | 100M spins | good | 2.96x | 1404.08 | 474.852 | elixir 2.843 / 2.02; defk 2.39 / 2.228 | 1000000 |
-| sort_u64_keys (packed) | 1M keys | good | 6.15x | 379.008 | 61.659 | - | - |
-| per_pair_distance | 50k short pairs, one call each | good | 4.03x | 53.971 | 13.407 | - | - |
-| geohash_crc (encode) | 100k points | good | 10.7x | 19.125 | 1.787 | - | 100 |
-| geohash_crc (the other lines, from the rerun before) | decode 100k hashes 14.1x; CRC-16 of 1 MB 2.13x (1.35x the crc NIF); CRC-64 of 1 MB 2.17x (1.13x the NIF); one point per call 0.7-0.95x | | | | | | |
-| fuzzy_search (app) | 234k words behind Plug + Bandit | its 7 tests pass; the measured figures are in `examples/README.md` | | | | | |
-
-**Where Elixir is the right choice** (the poor fits, kept on purpose):
-
-| Example | Realistic size | Verdict | Speedup | Elixir ms | defk ms | Crossover |
-|---|---|---|---|---|---|---|
-| poor_list_data | data arriving as a list | poor | 0.08x | 5.374 | 68.621 | - |
-| poor_tiny_calls | one call per element | poor | 0.28x | 14.645 | 52.076 | - |
-| poor_substring_search | a 64-byte needle in 16 MB (`:binary.match` is C) | marginal | 1.11x | 5.311 | 4.781 | - |
-| utf8_valid | 16 MB (`String.valid?` is C) | marginal | 1.05x | 30.903 | 29.508 | none |
-| hash_chain | 10000000 SHA-256 steps (`:crypto` uses the SHA instructions) | poor | 0.55x | 952.349 | 1735.602 | none |
-| out_of_scope_word_count | strings in, a map out | out_of_scope | - | 23.239 | - | - |
 
 **Lines on a verdict boundary.** Two scripts failed the full run because a
 secondary line measured the neighbouring verdict: CRC-64 read 2.16-2.17x
@@ -188,11 +109,11 @@ recommendation is the same on both sides of each line, so the scripts keep
 their pre-registered expectation and their own check now accepts the
 neighbouring verdict for those lines; the first line of each script, the
 one the runner reads, is held to its claim. The two examples were then
-rerun alone; their rows above come from those runs. So `run_all.exs` is
+rerun alone; their rows in the accepted figures come from those runs. So `run_all.exs` is
 green at commit `9e40685` (the snapshot commit with those checks), not at
 `f064e33`, where the two scripts failed.
 
-**Tally for the go/no-go rule.** Of the six pre-registered target workloads,
+**Tally for the go/no-go rule**, on the accepted run. Of the six pre-registered target workloads,
 four are good on an optimised baseline (PCM mixing, HLL, cosine top-k,
 Gorilla) and two are marginal (WebSocket masking at small frames, the
 dictionary-wide Levenshtein batch). Of the eight target workloads added

@@ -2562,7 +2562,7 @@ C compiler keeps them in registers, and some are saved at safepoints.
 
 The whole catalog, timed once on Linux x86-64 (`mix defk.examples --bench
 --all --snapshot --fresh`, through `ci/measure.sh`). 29 of 31 examples gave
-the verdict they claim. Two gave a better one than on macOS:
+the verdict they claim. Two gave a better one than on macOS (every macOS figure in this entry is the accepted run's, linked under Numbers):
 
 - `hash_chain` (10M SHA-256 steps): 0.98x, **marginal** (macOS 0.55x,
   poor). Per step, `:crypto` takes 118 ns here and 95 ns on the Mac; the
@@ -2572,27 +2572,30 @@ the verdict they claim. Two gave a better one than on macOS:
   234,454, and the runner has 2 cores where the Mac's chunked Elixir side
   uses 12. Not the same job: no verdict change follows from it.
 
-- **Numbers** (speedup over Elixir, Linux / macOS from `docs/verdict.md`):
+- **Numbers** (speedup over Elixir on Linux). The macOS figures this run was
+  compared with are the accepted run's, in
+  [`docs/verdict.md` at commit `fb5bc6a8`](https://github.com/DanielLuning/defk/blob/fb5bc6a8bf2c7ccf822a61e9787ed58f7a74587d/docs/verdict.md#workload-results);
+  the current macOS figures are in the scoreboard of `examples/README.md`.
 
-  | Example | Linux | macOS | Example | Linux | macOS |
-  |---|---|---|---|---|---|
-  | hashes (xxHash64) | 200.0x | 208.8x | per_pair_distance | 4.85x | 4.03x |
-  | fft | 64.8x | 73.4x | geo_nearest | 4.36x | 3.32x |
-  | cdcl_sat | 33.2x | 12.9x | monte_carlo_rtp | 4.50x | 2.96x |
-  | matmul | 31.9x | 18.6x | cdcl_sat_per_call | 2.63x | 2.79x |
-  | blake (BLAKE2b) | 23.6x | 32.1x | gorilla_encode | 2.12x | 2.4x |
-  | cosine_topk | 17.4x | 12.7x | utf8_valid | 1.34x | 1.05x |
-  | image_resize | 17.1x | 13.6x | ws_masking | 1.27x | 1.01x |
-  | byte_histogram | 13.2x | 7.78x | poor_substring_search | 1.18x | 1.1x |
-  | hll_update_many | 12.4x | 10.1x | argon2 | 0.76x | 0.25x |
-  | rolling_stats | 11.2x | 10.7x | poor_tiny_calls | 0.37x | 0.28x |
-  | image_blur | 10.8x | 7.29x | poor_list_data | 0.12x | 0.08x |
-  | geohash (encode) | 8.62x | 10.7x | hash_chain | 0.98x | 0.55x |
-  | sort_u64_keys (packed) | 6.47x | 6.15x | batched_levenshtein | 3.76x | 1.73x |
-  | codecs (base64) | 6.29x | 6.87x | | | |
-  | keccak | 5.96x | 6.97x | | | |
-  | pcm_mix | 5.65x | 8.56x | | | |
-  | lz4_snappy_decode (Snappy) | 5.40x | 5.03x | | | |
+  | Example | Linux | Example | Linux |
+  |---|---|---|---|
+  | hashes (xxHash64) | 200.0x | per_pair_distance | 4.85x |
+  | fft | 64.8x | geo_nearest | 4.36x |
+  | cdcl_sat | 33.2x | monte_carlo_rtp | 4.50x |
+  | matmul | 31.9x | cdcl_sat_per_call | 2.63x |
+  | blake (BLAKE2b) | 23.6x | gorilla_encode | 2.12x |
+  | cosine_topk | 17.4x | utf8_valid | 1.34x |
+  | image_resize | 17.1x | ws_masking | 1.27x |
+  | byte_histogram | 13.2x | poor_substring_search | 1.18x |
+  | hll_update_many | 12.4x | argon2 | 0.76x |
+  | rolling_stats | 11.2x | poor_tiny_calls | 0.37x |
+  | image_blur | 10.8x | poor_list_data | 0.12x |
+  | geohash (encode) | 8.62x | hash_chain | 0.98x |
+  | sort_u64_keys (packed) | 6.47x | batched_levenshtein | 3.76x |
+  | codecs (base64) | 6.29x | | |
+  | keccak | 5.96x | | |
+  | pcm_mix | 5.65x | | |
+  | lz4_snappy_decode (Snappy) | 5.40x | | |
 
 - **Against the native packages:** `cosine_topk` is 0.62x of vettore here
   and 3.13x on the Mac: the kernel's in-order float sum does not vectorise
