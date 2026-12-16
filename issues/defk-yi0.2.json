@@ -17,11 +17,15 @@
     {
       "text": "Owner 2026-12-16: performance.md: every figure that is the same size and the same two sides as a stored row or sweep point becomes a marker (row) or a pointer to examples/scoreboard.json (sweep point); the entry's Conditions says so. Other quantities, other machines, before-values stay. 6.31 is yi0.3's (PR #88). Survey scripts: per-entry scan.",
       "timestamp": "2026-12-16T10:55:58Z"
+    },
+    {
+      "text": "PR #89. Owner 2026-12-16 replaced 'Same quantity -\u003e marker' with 'Typed + run label': entries keep their run's figures; a Current line carries the stored markers; sweep points point to scoreboard.json.",
+      "timestamp": "2026-12-16T12:53:36Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Hand-written docs: catalog figures through markers, fix the conflicts",
   "type": "task",
-  "updated_at": "2026-12-16T10:55:58Z"
+  "updated_at": "2026-12-16T12:53:36Z"
 }
