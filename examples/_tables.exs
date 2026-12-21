@@ -41,7 +41,7 @@
     },
     "byte_histogram" => %{
       job: "histogram of 16 MB, 12 chunks each side",
-      line: "windowed entropy {speedup:windowed_entropy}; one process vs one call 11–18×"
+      line: "windowed entropy {speedup:windowed_entropy}; one process vs one call in the stored sweep"
     },
     "cdcl_sat" => %{
       job: "Crux's whole scenario enumeration, 109 vars",
