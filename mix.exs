@@ -289,7 +289,13 @@ defmodule Defk.MixProject do
         # the package builds (its tarball is git-ignored); publishing is a
         # decision, not a step. A fresh `mix`, because Hex's tasks are loaded
         # only when a mix process starts with them in hand, not inside an alias.
-        "cmd mix hex.build"
+        "cmd mix hex.build",
+        # no locked package has a security advisory or is retired; an advisory
+        # that cannot be fixed yet is acknowledged in the `:hex` project config
+        "cmd mix hex.audit",
+        # newer versions of the top-level deps: a report, never a failure, as
+        # an upstream release would otherwise fail every pull request
+        "cmd sh -c \"mix hex.outdated || true\""
       ]
     ]
   end
