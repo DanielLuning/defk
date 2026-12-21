@@ -5,7 +5,9 @@
   "created": "2026-12-21T11:09:23Z",
   "description": "Found during defk-yi0.5. lib/defk/bench.ex add_sweep rounds each sweep time with ms/1 (Float.round(us/1000, 3)) and then sweep_row computes the speedup from the rounded times; crossover(rows) reads the same rounded rows. Effects in examples/scoreboard.json: a time under 0.5 us is stored as 0.0, so the stored speedup is 0.0 (crc16 64, crc64 64, utf8_valid 1024, blake_crypto 1 KB) or a floor ratio (geohash_decode 10: 0.001/0.0 -\u003e 1.0); a 0.001 ms time gives a one-digit ratio (blake 1 KB: 0.019/0.001 -\u003e 19x). A crossover at a small size can then be wrong. The sweeps table (examples/README.md#sweeps) shows \u003c 0.001 ms and no ratio for a zero time, but cannot fix the one-digit ratios. Options: compute speedup and crossover from the unrounded times, and/or store sweep times in us. Fixing the stored rows needs a re-measure, which only the owner orders.",
   "id": "defk-gv6",
-  "labels": [],
+  "labels": [
+    "needs-triage"
+  ],
   "priority": 3,
   "status": "open",
   "title": "Bench: sweep speedup and crossover come from times rounded to 0.001 ms",
