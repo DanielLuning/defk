@@ -11,11 +11,15 @@
     {
       "text": "PR opened: sweeps table + 16 header pointers; bench rounding defect recorded as defk-gv6.",
       "timestamp": "2026-12-21T11:14:44Z"
+    },
+    {
+      "text": "PR #91.",
+      "timestamp": "2026-12-21T11:14:46Z"
     }
   ],
   "priority": 2,
   "status": "in_progress",
   "title": "Generated sweep table from scoreboard.json in examples/README.md",
   "type": "task",
-  "updated_at": "2026-12-21T11:14:44Z"
+  "updated_at": "2026-12-21T11:14:46Z"
 }
