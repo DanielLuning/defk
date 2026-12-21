@@ -40,8 +40,9 @@ repository README from it; the text around the numbers is in
 [`_tables.exs`](_tables.exs). Do not type a measured number into either
 table, or into the notes below: measure again. The notes say what each
 script tried and what to take from it; the figures no report records
-(alternatives tried, the parts of a call) are in each script's header. A
-report's sweep is stored in [`scoreboard.json`](scoreboard.json).
+(alternatives tried, the parts of a call) are in each script's header. The
+[sweeps](#sweeps) table, generated the same way, holds each report's stored
+size sweep.
 
 <!-- scoreboard:start -->
 Measured on Apple M4 Pro (12 logical cores) in 6 runs, from 2026-10-19 to 2026-10-21. The newest at commit `03771114`, OTP 29.0.3, Elixir 1.20.2: `mix defk.examples --bench --only ws_masking,geohash_crc,poor_tiny_calls,utf8_valid --snapshot`. A quiet measurement: other processes used at most 1.0 cores before and after it. A row from an earlier run says when it was measured, and at which commit.
@@ -297,6 +298,179 @@ figures and does not repeat them.
 These numbers will shrink as the Elixir baselines are optimised; that's
 expected and is the point. Each example's header lists what hasn't been
 tried yet.
+
+## Sweeps
+
+A report that times its job at several sizes (`Defk.Bench.report/1`'s
+`:sweep`) stores the sweep with its row; `mix defk.docs` writes this table
+from [`scoreboard.json`](scoreboard.json), like the scoreboard. A script's
+header names this table for its sweep and keeps only the figures no report
+records.
+
+<!-- sweeps:start -->
+Each report's size sweep, as `examples/scoreboard.json` stores it, measured on Apple M4 Pro (12 logical cores). A size is timed best of its runs and never changes a verdict. A time is stored to 0.001 ms, so a shorter one shows as < 0.001 ms, with no ratio. The crossover is the first size at which defk is at least 2× the best Elixir.
+
+| Report | Size | best Elixir | defk | defk vs best Elixir |
+|---|---|---|---|---|
+| [`argon2`](argon2.exs) (measured 2026-10-19 at `8fa900b7`), crossover none | t=1, 1 MiB, p=1 | 0.268 ms | 0.292 ms | 0.92× |
+|  | t=2, 16 MiB, p=1 | 8.86 ms | 9.10 ms | 0.97× |
+|  | t=3, 64 MiB, p=1 | 65.2 ms | 67.2 ms | 0.97× |
+|  | t=3, 64 MiB, p=4 | 18.9 ms | 69.3 ms | 0.27× |
+|  | t=3, 256 MiB, p=4 | 88.3 ms | 310 ms | 0.28× |
+| [`batched_levenshtein`](batched_levenshtein.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1000 | 1000 | 0.078 ms | 0.021 ms | 3.7× |
+|  | 3000 | 0.224 ms | 0.070 ms | 3.2× |
+|  | 10000 | 0.574 ms | 0.208 ms | 2.8× |
+|  | 30000 | 0.996 ms | 0.645 ms | 1.5× |
+|  | 100000 | 2.27 ms | 1.54 ms | 1.5× |
+|  | 234454 | 4.36 ms | 2.67 ms | 1.6× |
+| [`blake`](blake.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1 KB | 1 KB | 0.019 ms | 0.001 ms | 19× |
+|  | 64 KB | 1.22 ms | 0.037 ms | 33× |
+|  | 64 MB | 1297 ms | 41.1 ms | 32× |
+| [`blake_crypto`](blake.exs) (measured 2026-10-19 at `8fa900b7`), crossover none | 1 KB | < 0.001 ms | 0.001 ms | – |
+|  | 64 MB | 48.0 ms | 40.2 ms | 1.2× |
+| [`blake3`](blake.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1 KB | 1 KB | 0.007 ms | 0.001 ms | 7.0× |
+|  | 64 KB | 0.482 ms | 0.049 ms | 9.8× |
+|  | 64 MB | 518 ms | 52.8 ms | 9.8× |
+| [`byte_histogram`](byte_histogram.exs) (measured 2026-10-19 at `8fa900b7`), crossover 4096 | 4096 | 0.021 ms | 0.001 ms | 21× |
+|  | 65536 | 0.288 ms | 0.012 ms | 24× |
+|  | 1048576 | 3.59 ms | 0.207 ms | 17× |
+|  | 16777216 | 41.7 ms | 3.52 ms | 12× |
+| [`cdcl_sat_per_call`](cdcl_sat_per_call.exs) (measured 2026-10-19 at `8fa900b7`), crossover P=4 seed 1, 26 vars (x71) | P=1 seed 1, 5 vars (x208) | 1.20 ms | 1.75 ms | 0.69× |
+|  | P=2 seed 1, 6 vars (x227) | 3.18 ms | 3.89 ms | 0.82× |
+|  | P=2 seed 2, 8 vars (x333) | 0.949 ms | 1.21 ms | 0.78× |
+|  | P=3 seed 1, 11 vars (x416) | 1.95 ms | 2.36 ms | 0.83× |
+|  | P=3 seed 2, 16 vars (x35) | 4.94 ms | 4.34 ms | 1.1× |
+|  | P=4 seed 1, 26 vars (x71) | 10.5 ms | 4.33 ms | 2.4× |
+|  | P=4 seed 2, 28 vars (x18) | 12.4 ms | 4.45 ms | 2.8× |
+|  | P=6 seed 2, 37 vars (x8) | 18.3 ms | 4.88 ms | 3.8× |
+|  | P=8 seed 2, 50 vars (x1) | 13.0 ms | 2.87 ms | 4.5× |
+|  | P=12 seed 1, 109 vars (x1) | 223 ms | 46.2 ms | 4.8× |
+|  | P=16 seed 1, 129 vars (x1) | 631 ms | 131 ms | 4.8× |
+| [`codecs_base64`](codecs.exs) (measured 2026-10-19 at `684a3592`), crossover 65536 | 65536 | 0.164 ms | 0.033 ms | 5.0× |
+|  | 1048576 | 2.89 ms | 0.466 ms | 6.2× |
+|  | 16777216 | 50.1 ms | 8.25 ms | 6.1× |
+| [`codecs_hex`](codecs.exs) (measured 2026-10-19 at `8fa900b7`), crossover 65536 | 65536 | 0.192 ms | 0.054 ms | 3.6× |
+|  | 1048576 | 2.98 ms | 0.687 ms | 4.3× |
+|  | 16777216 | 48.1 ms | 11.8 ms | 4.1× |
+| [`codecs_base58`](codecs.exs) (measured 2026-10-19 at `8fa900b7`), crossover 100 keys/call | 1 keys/call | 12.4 ms | 9.31 ms | 1.3× |
+|  | 100 keys/call | 11.6 ms | 3.60 ms | 3.2× |
+|  | 10000 keys/call | 11.9 ms | 4.47 ms | 2.7× |
+| [`cosine_topk`](cosine_topk.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1000 | 1000 | 2.38 ms | 0.219 ms | 11× |
+|  | 2500 | 4.49 ms | 0.543 ms | 8.3× |
+|  | 6300 | 7.79 ms | 1.39 ms | 5.6× |
+|  | 16000 | 13.5 ms | 3.43 ms | 3.9× |
+|  | 40000 | 25.0 ms | 3.01 ms | 8.3× |
+|  | 100000 | 50.4 ms | 3.81 ms | 13× |
+| [`fft`](fft.exs) (measured 2026-10-19 at `8fa900b7`), crossover 4096 | 4096 | 4.37 ms | 0.056 ms | 78× |
+|  | 16384 | 18.0 ms | 0.246 ms | 73× |
+|  | 65536 | 114 ms | 1.49 ms | 76× |
+|  | 262144 | 597 ms | 7.11 ms | 84× |
+|  | 1048576 | 2127 ms | 33.8 ms | 63× |
+| [`geohash_encode`](geohash_crc.exs) (measured 2026-10-21 at `03771114`), crossover 10 | 1 | < 0.001 ms | < 0.001 ms | – |
+|  | 10 | 0.002 ms | 0.001 ms | 2.0× |
+|  | 100 | 0.014 ms | 0.002 ms | 7.0× |
+|  | 1000 | 0.129 ms | 0.019 ms | 6.8× |
+|  | 10000 | 1.41 ms | 0.152 ms | 9.3× |
+|  | 100000 | 19.7 ms | 1.53 ms | 13× |
+| [`geohash_decode`](geohash_crc.exs) (measured 2026-10-21 at `03771114`), crossover 100 | 1 | < 0.001 ms | < 0.001 ms | – |
+|  | 10 | 0.001 ms | < 0.001 ms | – |
+|  | 100 | 0.013 ms | 0.001 ms | 13× |
+|  | 1000 | 0.119 ms | 0.008 ms | 15× |
+|  | 10000 | 1.14 ms | 0.067 ms | 17× |
+|  | 100000 | 11.2 ms | 0.638 ms | 18× |
+| [`crc16`](geohash_crc.exs) (measured 2026-10-21 at `03771114`), crossover none | 64 | < 0.001 ms | 0.005 ms | – |
+|  | 1024 | 0.004 ms | 0.004 ms | 1.0× |
+|  | 65536 | 0.210 ms | 0.128 ms | 1.6× |
+|  | 1048576 | 3.34 ms | 1.99 ms | 1.7× |
+|  | 16777216 | 54.3 ms | 32.0 ms | 1.7× |
+| [`crc64`](geohash_crc.exs) (measured 2026-10-21 at `03771114`), crossover 65536 | 64 | < 0.001 ms | 0.002 ms | – |
+|  | 1024 | 0.004 ms | 0.004 ms | 1.0× |
+|  | 65536 | 0.252 ms | 0.113 ms | 2.2× |
+|  | 1048576 | 4.17 ms | 1.78 ms | 2.3× |
+|  | 16777216 | 66.2 ms | 28.6 ms | 2.3× |
+| [`gorilla_encode`](gorilla_encode.exs) (measured 2026-10-19 at `684a3592`), crossover 100 pts | 100 pts | 55.6 ms | 19.9 ms | 2.8× |
+|  | 630 pts | 60.1 ms | 12.2 ms | 4.9× |
+|  | 4000 pts | 55.9 ms | 10.6 ms | 5.3× |
+|  | 25000 pts | 56.8 ms | 13.6 ms | 4.2× |
+|  | 160000 pts | 55.3 ms | 12.9 ms | 4.3× |
+|  | 1000000 pts | 58.3 ms | 13.0 ms | 4.5× |
+| [`hash_chain`](hash_chain.exs) (measured 2026-10-19 at `8fa900b7`), crossover none | 1000 | 0.098 ms | 0.156 ms | 0.63× |
+|  | 100000 | 9.80 ms | 16.3 ms | 0.60× |
+|  | 1000000 | 96.2 ms | 164 ms | 0.59× |
+|  | 10000000 | 947 ms | 1631 ms | 0.58× |
+| [`hmac_rounds`](hash_chain.exs) (measured 2026-10-19 at `8fa900b7`), crossover none | 1 | 0.001 ms | 0.001 ms | 1.0× |
+|  | 100 | 0.034 ms | 0.041 ms | 0.83× |
+|  | 10000 | 4.35 ms | 3.83 ms | 1.1× |
+|  | 1000000 | 533 ms | 383 ms | 1.4× |
+| [`hashes_xxh64`](hashes.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1k x 32 B | 1k x 32 B | 1.12 ms | 0.055 ms | 20× |
+|  | 64 KB | 0.571 ms | 0.002 ms | 286× |
+|  | 4 MB | 35.9 ms | 0.179 ms | 200× |
+| [`hashes_murmur3`](hashes.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1k x 32 B | 1k x 32 B | 0.803 ms | 0.071 ms | 11× |
+|  | 64 KB | 1.09 ms | 0.007 ms | 156× |
+|  | 4 MB | 72.9 ms | 0.527 ms | 138× |
+| [`hashes_siphash24`](hashes.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1k x 32 B | 1k x 32 B | 4.40 ms | 0.075 ms | 59× |
+|  | 64 KB | 4.61 ms | 0.020 ms | 231× |
+|  | 4 MB | 303 ms | 1.30 ms | 232× |
+| [`hashes_crc32c`](hashes.exs) (measured 2026-10-19 at `8fa900b7`), crossover 64 KB | 1k x 32 B | 0.046 ms | 0.046 ms | 1.0× |
+|  | 64 KB | 0.036 ms | 0.002 ms | 18× |
+|  | 4 MB | 3.18 ms | 0.147 ms | 22× |
+| [`hll_update_many`](hll_update_many.exs) (measured 2026-10-19 at `8fa900b7`), crossover 100 | 100 | 0.009 ms | 0.002 ms | 4.5× |
+|  | 316 | 0.025 ms | 0.003 ms | 8.3× |
+|  | 1000 | 0.087 ms | 0.006 ms | 15× |
+|  | 3162 | 0.257 ms | 0.013 ms | 20× |
+|  | 10000 | 0.527 ms | 0.032 ms | 16× |
+|  | 31623 | 1.28 ms | 0.087 ms | 15× |
+|  | 100000 | 4.00 ms | 0.379 ms | 11× |
+| [`keccak`](keccak.exs) (measured 2026-10-19 at `8fa900b7`), crossover 10k x 32 B, one call each | 10k x 32 B, one call each | 24.6 ms | 4.21 ms | 5.8× |
+|  | 10k x 1 KB | 195 ms | 16.1 ms | 12× |
+|  | 1 x 16 MB | 283 ms | 22.9 ms | 12× |
+| [`keccak_sha3_256`](keccak.exs) (measured 2026-10-19 at `8fa900b7`), crossover 10k x 32 B, pure Elixir vs defk batch | 10k x 32 B, one call each | 2.50 ms | 4.59 ms | 0.54× |
+|  | 1 x 16 MB | 15.2 ms | 23.2 ms | 0.66× |
+|  | 10k x 32 B, pure Elixir vs defk batch | 24.9 ms | 3.26 ms | 7.6× |
+| [`snappy_decode`](lz4_snappy_decode.exs) (measured 2026-10-19 at `8fa900b7`), crossover 4 KB | 4 KB | 0.013 ms | 0.003 ms | 4.3× |
+|  | 64 KB | 0.257 ms | 0.053 ms | 4.8× |
+|  | 1 MB | 4.24 ms | 0.912 ms | 4.7× |
+|  | 4 MB | 13.1 ms | 3.01 ms | 4.3× |
+| [`lz4_block_decode`](lz4_snappy_decode.exs) (measured 2026-10-19 at `8fa900b7`), crossover 4 KB | 4 KB | 0.011 ms | 0.002 ms | 5.5× |
+|  | 64 KB | 0.359 ms | 0.041 ms | 8.8× |
+|  | 1 MB | 2.98 ms | 0.649 ms | 4.6× |
+|  | 4 MB | 19.2 ms | 2.59 ms | 7.4× |
+| [`matmul`](matmul.exs) (measured 2026-10-19 at `8fa900b7`), crossover 64 | 64 | 3.56 ms | 0.169 ms | 21× |
+|  | 256 | 291 ms | 10.5 ms | 28× |
+|  | 512 | 2574 ms | 81.4 ms | 32× |
+|  | 1024 | 28155 ms | 579 ms | 49× |
+| [`monte_carlo_rtp`](monte_carlo_rtp.exs) (measured 2026-10-19 at `684a3592`), crossover 1000000 | 1000000 | 15.3 ms | 5.08 ms | 3.0× |
+|  | 10000000 | 146 ms | 37.1 ms | 3.9× |
+|  | 100000000 | 1441 ms | 371 ms | 3.9× |
+| [`numeric_loader_csv`](numeric_loader.exs) (measured 2026-10-20 at `0d6e7c78`), crossover 4000 rows | 4000 rows | 1.53 ms | 0.482 ms | 3.2× |
+|  | 40000 rows | 16.0 ms | 5.21 ms | 3.1× |
+|  | 1600000 rows | 587 ms | 213 ms | 2.8× |
+| [`numeric_loader_json`](numeric_loader.exs) (measured 2026-10-20 at `0d6e7c78`), crossover 1536 numbers | 1536 numbers | 0.175 ms | 0.021 ms | 8.3× |
+|  | 15360 numbers | 1.95 ms | 0.229 ms | 8.5× |
+|  | 1536000 numbers | 91.4 ms | 22.7 ms | 4.0× |
+| [`pcm_mix`](pcm_mix.exs) (measured 2026-10-19 at `8fa900b7`), crossover 1 ms | 1 ms | 2.64 ms | 0.768 ms | 3.4× |
+|  | 4 ms | 2.67 ms | 0.382 ms | 7.0× |
+|  | 16 ms | 2.59 ms | 0.251 ms | 10× |
+|  | 64 ms | 2.42 ms | 0.246 ms | 9.8× |
+|  | 250 ms | 2.51 ms | 0.199 ms | 13× |
+|  | 1000 ms | 2.49 ms | 0.195 ms | 13× |
+| [`tape_csv`](tape_csv.exs) (measured 2026-10-20 at `71e29777`), crossover 1000000 rows | 2000 rows | 1.71 ms | 1.08 ms | 1.6× |
+|  | 20000 rows | 17.6 ms | 10.8 ms | 1.6× |
+|  | 1000000 rows | 1525 ms | 647 ms | 2.4× |
+| [`threshold_cross`](threshold_cross.exs) (measured 2026-10-20 at `3602f17d`), crossover 16384 | 16384 | 0.003 ms | 0.001 ms | 3.0× |
+|  | 65536 | 0.016 ms | 0.006 ms | 2.7× |
+|  | 1048576 | 0.262 ms | 0.102 ms | 2.6× |
+| [`utf8_valid`](utf8_valid.exs) (measured 2026-10-21 at `03771114`), crossover none | 1024 | < 0.001 ms | 0.002 ms | – |
+|  | 65536 | 0.051 ms | 0.102 ms | 0.50× |
+|  | 1048576 | 1.71 ms | 1.63 ms | 1.1× |
+|  | 16777216 | 27.8 ms | 26.2 ms | 1.1× |
+| [`ws_masking`](ws_masking.exs) (measured 2026-10-21 at `03771114`), crossover 1024 B | 125 B | 1.64 ms | 1.15 ms | 1.4× |
+|  | 1024 B | 6.66 ms | 1.86 ms | 3.6× |
+|  | 8192 B | 4.13 ms | 1.26 ms | 3.3× |
+|  | 65536 B | 4.00 ms | 1.21 ms | 3.3× |
+|  | 1048576 B | 4.12 ms | 1.19 ms | 3.5× |
+|  | 16777216 B | 9.39 ms | 2.52 ms | 3.7× |
+<!-- sweeps:end -->
 
 ## Target workloads in progress
 

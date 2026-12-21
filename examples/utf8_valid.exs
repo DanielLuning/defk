@@ -37,7 +37,7 @@
 # Measured (M-series Mac, OTP 29, Elixir 1.20), 16 MB: String.valid? 62 ms
 # (0.27 GB/s), :unicode.characters_to_binary 32 ms (0.52 GB/s, the baseline);
 # the kernel against it: see the scoreboard (examples/README.md). The
-# stored sweep (1 KB, 64 KB, 1 MB, 16 MB): examples/scoreboard.json. At
+# stored sweep (1 KB, 64 KB, 1 MB, 16 MB): examples/README.md#sweeps. At
 # 1 KB the kernel's fixed call cost, which includes building the tables,
 # loses on small frames; no crossover to 2x. A marginal edge is not worth
 # native code, and a kernel that builds the tables on every call loses on

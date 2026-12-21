@@ -138,7 +138,7 @@
 #     About half of defk's
 #     time is packing the list, ~6 ms the kernel.
 #   Sweep (block size 100, 630, 4k, 25k, 160k, 1M points, ~1M points
-#     each): the stored sweep, examples/scoreboard.json;
+#     each): the stored sweep, examples/README.md#sweeps;
 #     crossover (first size >= 2x): the scoreboard. The middle sizes
 #     gain most: below them the per-call costs weigh, above them the
 #     packed binary and the output grow by reallocation (not profiled).

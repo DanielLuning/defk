@@ -111,7 +111,7 @@
 #     pcm_mix_1s); good.
 #
 #   Sweep (chunk 1, 4, 16, 64, 250, 1000 ms): the stored sweep,
-#     examples/scoreboard.json (the 1 ms point pays the call cost: 48
+#     examples/README.md#sweeps (the 1 ms point pays the call cost: 48
 #     frames per call); crossover (first size >= 2x): the scoreboard.
 #   N = 2, 4, 8, 16 at 10 ms: 5.2-5.6x, 6.8-7.4x, 9.3-9.5x, 7.8-10.4x; defk
 #     1.5-2.1x faster than NativeAdder throughout. s16le and s32le alike

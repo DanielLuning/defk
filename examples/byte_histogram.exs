@@ -107,7 +107,7 @@
 #
 #   byte_histogram, parallel vs parallel (the verdict): see the scoreboard
 #   (examples/README.md); good. One process vs one call, at 4 KB to
-#   16 MB: the stored sweep, examples/scoreboard.json (0.39 vs 4.6 GB/s
+#   16 MB: the stored sweep, examples/README.md#sweeps (0.39 vs 4.6 GB/s
 #   at 16 MB; 0.025 vs 0.001 ms at 4 KB); the kernel is at least 2x from
 #   the smallest size measured.
 #

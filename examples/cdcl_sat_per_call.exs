@@ -41,7 +41,7 @@
 # for every side) but the kernel per call is still 1.1-1.8x faster than
 # Crux + picosat at every size above 11 variables. The crossover where per
 # call first reaches the 2x bar against the best Elixir solver is between 16
-# and 26 variables (the stored sweep: examples/scoreboard.json).
+# and 26 variables (the stored sweep: examples/README.md#sweeps).
 #
 # So the verdicts, reported with their lines (what mix defk.examples reads is the first):
 #   1. cdcl_sat_per_call: the Ash-sized per-call drop-in, P = 4 (26-28 vars),

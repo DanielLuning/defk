@@ -24,6 +24,7 @@ defmodule Defk.Examples.Result do
             realistic_size: nil,
             crossover: :unmeasured,
             gaps: [],
+            sweep: [],
             cache: nil,
             measured_at: nil,
             stamp: nil
@@ -46,7 +47,8 @@ defmodule Defk.Examples.Result do
           raw: map,
           check_only: map["check_only"] == true,
           crossover: if(Map.has_key?(map, "crossover"), do: map["crossover"], else: :unmeasured),
-          gaps: gaps(map)
+          gaps: gaps(map),
+          sweep: sweep(map)
         ]
     )
   end
@@ -65,6 +67,20 @@ defmodule Defk.Examples.Result do
         %{"max" => m, "p99" => p} <- [map[k]],
         do: {side, m, p}
   end
+
+  # the size sweep a report measured, one `%{size, elixir_ms, defk_ms,
+  # speedup}` per size (`Defk.Bench.report/1`'s `:sweep`)
+  defp sweep(%{"sweep" => points}) when is_list(points) do
+    for p <- points,
+        do: %{
+          size: p["size"],
+          elixir_ms: p["elixir_ms"],
+          defk_ms: p["defk_ms"],
+          speedup: p["speedup"]
+        }
+  end
+
+  defp sweep(_map), do: []
 
   @doc "The agreement check passed, or the example skipped it with a reason."
   def correct?(%__MODULE__{correct: c}), do: c in [true, "skipped"]

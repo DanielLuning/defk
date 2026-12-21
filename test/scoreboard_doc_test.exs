@@ -1,6 +1,6 @@
 defmodule Defk.ScoreboardDocTest do
-  # The catalog's result tables (examples/README.md's scoreboard, README.md's
-  # summary) are rendered from examples/scoreboard.json and the text in
+  # The catalog's result tables (examples/README.md's scoreboard and sweeps,
+  # README.md's summary) are rendered from examples/scoreboard.json and the text in
   # examples/_tables.exs by `mix defk.docs`, whose `--check` fails on a table
   # that differs from the stored scoreboard. The renderer's rules are tested
   # on a small made-up scoreboard.
@@ -204,6 +204,51 @@ defmodule Defk.ScoreboardDocTest do
       assert board =~ "[`slow`](slow.exs) (measured 2026-10-05 at `c0ffee1`) |"
       assert board =~ "[`fast`](fast.exs) |"
       assert summary =~ "on Test CPU from 2026-10-02 to 2026-10-20 (one machine"
+    end
+
+    test "the sweeps: every report with a sweep, its provenance, and no ratio below the stored resolution" do
+      swept =
+        report("slow", "poor", 0.08, %{
+          "crossover" => nil,
+          "stamp" => %{
+            "measured_at" => "2026-10-05T00:00:00Z",
+            "commit" => "c0ffee1",
+            "quiet" => %{"quiet" => true}
+          },
+          "sweep" => [
+            %{"size" => "1 KiB", "elixir_ms" => 0.0, "defk_ms" => 0.004, "speedup" => 0.0},
+            %{"size" => "a|b", "elixir_ms" => 12.345, "defk_ms" => 150.2, "speedup" => 0.08}
+          ]
+        })
+
+      big =
+        report("fast_big", "good", 7.26, %{
+          "crossover" => "64 KiB",
+          "sweep" => [%{"size" => 65_536, "elixir_ms" => 1.5, "defk_ms" => 0.2, "speedup" => 7.5}]
+        })
+
+      [fast | _] = good()
+
+      s =
+        snapshot([
+          {"meh", [report("meh", "marginal", 1.04)]},
+          {"slow", [swept]},
+          {"fast", [fast, big]}
+        ])
+
+      assert {:ok, %{"sweeps" => sweeps}} = Tables.render(s, @text)
+
+      assert sweeps =~
+               ~r/^Each report's size sweep, .* measured on Test CPU \(12 logical cores\)\./
+
+      assert sweeps =~
+               """
+               | Report | Size | best Elixir | defk | defk vs best Elixir |
+               |---|---|---|---|---|
+               | [`slow`](slow.exs) (measured 2026-10-05 at `c0ffee1`), crossover none | 1 KiB | < 0.001 ms | 0.004 ms | – |
+               |  | a\\|b | 12.3 ms | 150 ms | 0.08× |
+               | [`fast_big`](fast.exs) (measured 2026-10-20 at `abc1234`, provisional), crossover 64 KiB | 65536 | 1.50 ms | 0.200 ms | 7.5× |
+               """
     end
 
     test "every problem is listed, not just the first" do

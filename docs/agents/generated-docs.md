@@ -20,7 +20,7 @@ change its source and run the task.
 | `planned`, `subset` | `docs/scope.md`, the list under each of "Not yet" and "Won't be" | `Defk.Errors.scope/1` |
 | `planned-hexdocs`, `subset-hexdocs` | `usage-rules.md`, `usage-rules/language.md` | `Defk.Errors.scope/2` with the error footer's HexDocs URLs, as the rules are read inside another project |
 | the whole file | `priv/defk_messages.h` | `Defk.Messages.header/0` |
-| `scoreboard`, `summary` | `examples/README.md`, `README.md` | `Defk.Examples.Tables` from `examples/scoreboard.json` |
+| `scoreboard`, `sweeps`, `summary` | `examples/README.md` (the first two), `README.md` | `Defk.Examples.Tables` from `examples/scoreboard.json` |
 | inline figures (a `fig` comment pair inside a line) | any page outside HexDocs | `Defk.Examples.Figures` from `examples/scoreboard.json` |
 
 ## The compile-error registry
@@ -72,9 +72,18 @@ to its template's reason.
 
 ## The catalog's result tables
 
-Two tables hold the measured catalog numbers: the scoreboard in
-`examples/README.md` and the summary in `README.md`. Each sits between its
-marker comments and is generated; nothing else in either file is.
+Three tables hold the measured catalog numbers: the scoreboard and the
+sweeps in `examples/README.md`, and the summary in `README.md`. Each sits
+between its marker comments and is generated; outside them, only the inline
+figures are.
+
+- The sweeps table lists every report that stored a size sweep (`:sweep`
+  in `Defk.Bench.report/1`), in the scoreboard's order: the report, its
+  example's script, when it was measured (from its stamp; provisional when
+  the stamp's quiet test failed), its crossover, and one line per size. A
+  script's header names this table (`examples/README.md#sweeps`) for its
+  sweep. A sweep time is stored to 0.001 ms; a shorter one prints as
+  `< 0.001 ms` and its point gets no ratio.
 
 - The numbers come from `examples/scoreboard.json`, which
   `mix defk.examples --bench --all --snapshot --fresh` writes after a run in
@@ -88,7 +97,7 @@ marker comments and is generated; nothing else in either file is.
   one-line note, the summary's groups) is in `examples/_tables.exs`. A
   number a report measures is a placeholder there (`{speedup:crc16}`), never
   typed.
-- `mix defk.docs` rewrites both tables; without a stored scoreboard the
+- `mix defk.docs` rewrites the three tables; without a stored scoreboard the
   task stops and says so. `test/scoreboard_doc_test.exs` tests the
   renderer's rules on a made-up scoreboard.
 - A new example needs an entry in `examples/_tables.exs` before the tables
