@@ -55,7 +55,7 @@
 #   Nx + EXLA, operands resident           0.09 ms     0.28 ms
 #
 # The report's sweep (one run per size, Elixir = the reported variant):
-# 64, 256, 512 and 1024: the stored sweep, examples/scoreboard.json; the
+# 64, 256, 512 and 1024: the stored sweep, examples/README.md#sweeps; the
 # blocked kernel is no faster at 1024
 # (941 ms, one run), so only the plain loop is reported. defk at 256 does
 # 2 x 256^3 flops in the stored time (the scoreboard): scalar-width f64

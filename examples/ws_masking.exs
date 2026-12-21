@@ -116,7 +116,7 @@
 #
 #
 # Sweep (defk over the hybrid, 125 B to 16 MiB): the stored sweep,
-# examples/scoreboard.json; crossover: the scoreboard (the first sweep size
+# examples/README.md#sweeps, with its crossover (the first sweep size
 # where defk is at least 2x; sizes between 125 B and 1 KiB were not swept).
 # Responsiveness (one scheduler, one 16 MiB frame, 1 ms ticker): Elixir max
 # 2.0 ms (the ticker's floor under load), defk 0.44 ms (the whole call takes

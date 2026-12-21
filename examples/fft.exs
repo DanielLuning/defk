@@ -33,7 +33,7 @@
 # is measured there (recursive variant vs defk, best of 20). Beside it the
 # report sweeps 4096, 16384, 65536, 262144 and 2^20 (fastest Elixir variant
 # per size: recursive up to 16384, tuples above; best of 2); the sweep and
-# the crossover: examples/scoreboard.json and the scoreboard. It also
+# the crossover: examples/README.md#sweeps. It also
 # records the 1 ms-ticker gap on one scheduler for one 2^20-point transform:
 # Elixir ~50 ms max, defk ~2 ms (its yield budget; one run each). There is no
 # native side: Nx is the only established alternative and is not a

@@ -10,7 +10,7 @@
 #
 # Measured: <figures no report records: the alternatives tried, the parts
 # of a call>. The report's own figures (ratio, times, native, crossover,
-# sweep) are in the scoreboard (examples/README.md, examples/scoreboard.json):
+# sweep) are in examples/README.md (the scoreboard and the sweeps table):
 # do not repeat them here.
 #
 # Copy this file, keep the shape: Elixir version, defk version, same inputs,

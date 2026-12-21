@@ -6,6 +6,7 @@ defmodule Defk.Examples.Tables do
   # marker comments:
   #
   #   examples/README.md  <!-- scoreboard:start --> ... <!-- scoreboard:end -->
+  #   examples/README.md  <!-- sweeps:start --> ... <!-- sweeps:end -->
   #   README.md           <!-- summary:start --> ... <!-- summary:end -->
   #
   # The numbers come only from the snapshot, so a number a report measures is
@@ -14,7 +15,11 @@ defmodule Defk.Examples.Tables do
   alias Defk.Examples.Result
 
   @text "examples/_tables.exs"
-  @targets [{"examples/README.md", "scoreboard"}, {"README.md", "summary"}]
+  @targets [
+    {"examples/README.md", "scoreboard"},
+    {"examples/README.md", "sweeps"},
+    {"README.md", "summary"}
+  ]
 
   @doc "The files and marker names the tables are written to."
   def targets, do: @targets
@@ -38,8 +43,11 @@ defmodule Defk.Examples.Tables do
     {summary, p2} = summary(snapshot, rows, index, text)
 
     case coverage(rows, text) ++ p1 ++ p2 do
-      [] -> {:ok, %{"scoreboard" => scoreboard, "summary" => summary}}
-      problems -> {:error, Enum.uniq(problems)}
+      [] ->
+        {:ok, %{"scoreboard" => scoreboard, "sweeps" => sweeps(snapshot), "summary" => summary}}
+
+      problems ->
+        {:error, Enum.uniq(problems)}
     end
   end
 
@@ -209,6 +217,59 @@ defmodule Defk.Examples.Tables do
 
   defp speedup_cell(%Result{speedup: s}) when is_number(s), do: times(s)
   defp speedup_cell(_), do: "–"
+
+  # ---- examples/README.md: the sweeps ---------------------------------
+
+  # Every report that ran a size sweep, in the stored scoreboard's order: the
+  # report's first line names it, the example's script, when it was measured
+  # and its crossover; one line per size.
+  defp sweeps(snapshot) do
+    lines =
+      for %{"name" => name, "results" => results} = example <- snapshot["examples"],
+          r <- Enum.map(results, &Result.decode/1),
+          r.sweep != [],
+          {point, i} <- Enum.with_index(r.sweep) do
+        report = if i == 0, do: sweep_report(r, name, example), else: ""
+
+        "| #{report} | #{cell(point.size)} | #{sweep_ms(point.elixir_ms)} | " <>
+          "#{sweep_ms(point.defk_ms)} | #{sweep_speedup(point)} |"
+      end
+
+    "Each report's size sweep, as `examples/scoreboard.json` stores it, measured on " <>
+      "#{snapshot["machine"]} (#{snapshot["logical_cores"]} logical cores). A size is timed " <>
+      "best of its runs and never changes a verdict. A time is stored to 0.001 ms, so a " <>
+      "shorter one shows as < 0.001 ms, with no ratio. The crossover is the first size at " <>
+      "which defk is at least 2× the best Elixir.\n\n" <>
+      "| Report | Size | best Elixir | defk | defk vs best Elixir |\n" <>
+      "|---|---|---|---|---|\n" <> Enum.join(lines, "\n") <> "\n"
+  end
+
+  # provisional: the report's stamp failed the quiet test; a report with no
+  # stamp has its row's quiet, as in the scoreboard
+  defp sweep_report(r, name, %{"run" => run} = example) do
+    quiet? = if is_map(r.stamp), do: Result.quiet?(r), else: example["quiet"] == true
+    provisional = if quiet?, do: "", else: ", provisional"
+
+    crossover =
+      case value("crossover", r) do
+        {:ok, c} -> ", crossover #{c}"
+        {:error, _} -> ""
+      end
+
+    "[`#{r.example}`](#{name}.exs) (measured #{measured(r, run)}#{provisional})#{crossover}"
+  end
+
+  defp sweep_ms(x) when is_number(x) and x > 0, do: ms(x)
+  defp sweep_ms(_), do: "< 0.001 ms"
+
+  # a ratio of a time under the stored resolution is no ratio
+  defp sweep_speedup(%{elixir_ms: e, defk_ms: d, speedup: s})
+       when is_number(s) and is_number(e) and is_number(d) and e > 0 and d > 0,
+       do: times(s)
+
+  defp sweep_speedup(_point), do: "–"
+
+  defp cell(x), do: x |> to_string() |> String.replace("|", "\\|")
 
   # ---- README.md ------------------------------------------------------
 

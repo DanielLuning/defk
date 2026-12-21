@@ -79,7 +79,7 @@
 # follows geo_nearest's rule (the verdict is the fastest each side can
 # answer one query). In one process, the CPU cost of a query, the kernel is
 # 2.4-2.8x (16-18 vs 6.6 ms), at every size from 1k to 234k; the script prints
-# that line beside the verdict. The stored sweep: examples/scoreboard.json
+# that line beside the verdict. The stored sweep: examples/README.md#sweeps
 # (Elixir chunks don't pay at the small sizes); the crossover: the
 # scoreboard. At the 1k size defk saves ~0.07 ms per query.
 #

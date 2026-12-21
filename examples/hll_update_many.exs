@@ -80,7 +80,7 @@
 # Result at 100k: see the scoreboard (examples/README.md); good (the
 # sweep agrees now). At 100 hashes, as a mean of 5000 calls: Elixir
 # 0.020 ms, defk 0.0013-0.0021 ms. The stored sweep (100 to 100k, x3.16):
-# examples/scoreboard.json; the
+# examples/README.md#sweeps; the
 # crossover: the scoreboard.
 #
 # Native: the NIF at 100k: see the scoreboard; 0.003 ms at

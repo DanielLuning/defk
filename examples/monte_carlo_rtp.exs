@@ -92,7 +92,7 @@
 #
 # Verdict at the realistic size, 100M spins on all schedulers: see the
 # scoreboard (examples/README.md). Sweep 1M / 10M /
-# 100M: the stored sweep, examples/scoreboard.json (crossover: the scoreboard). At 1M each chunk is ~0.7 ms of kernel work and
+# 100M: the stored sweep, examples/README.md#sweeps (with its crossover). At 1M each chunk is ~0.7 ms of kernel work and
 # the 48 kernel tasks ran on only 2-3 of 12 schedulers (scheduler_id per
 # task), where Elixir tasks spread over all 12; balancing catches up on
 # longer chunks. Scaling, 10M spins, 48 chunks:

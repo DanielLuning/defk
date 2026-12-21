@@ -83,7 +83,7 @@
 #
 # Verdict at 100k x 384 (provisional): see the scoreboard (examples/README.md);
 # good. At 1k the list shards take 1.3 ms, defk 0.23 ms (5.7x over the
-# list shards). The stored sweep (1k to 100k): examples/scoreboard.json;
+# list shards). The stored sweep (1k to 100k): examples/README.md#sweeps;
 # crossover (first size at 2x or more): the scoreboard.
 #
 #

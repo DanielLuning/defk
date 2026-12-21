@@ -65,7 +65,7 @@
 #   The parts       pass 1 4.8-5.1 ms, scan to the [i64] tape 28 ms, rows
 #   (best of 5)     from it 119-127 ms (the tape 152-158 ms end to end);
 #                   the copy 36 ms, its two splits 125-131 ms.
-#   Sweep           2k, 20k, 1M rows (100 MB): examples/scoreboard.json.
+#   Sweep           2k, 20k, 1M rows (100 MB): examples/README.md#sweeps.
 #
 # What it means: a kernel scans CSV at 0.5-0.7 GB/s, and Elixir then
 # spends 3.5-4.5x the scan building the rows. The cleaned copy, split by
