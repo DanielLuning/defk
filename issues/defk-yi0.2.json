@@ -4,6 +4,7 @@
     "defk-yi0.1"
   ],
   "blocks": [],
+  "closed_at": "2026-12-21T10:51:01Z",
   "created": "2026-12-15T13:56:23Z",
   "description": "Convert every copy of a stored figure in hand-written docs to a marker: docs/performance.md, docs/guides/measuring.md (ws_masking 1.2x/5x/19x vs stored sweep), docs/language.md (crc32c 0.9x/17x vs 0.82/20.37), docs/beam-nifs.md:362-363 (old poor-fit figures), docs/scope.md, examples/README.md hand-written text, cheatsheet. Other quantities stay. Builds on PR #85 (merge first).",
   "id": "defk-yi0.2",
@@ -24,8 +25,8 @@
     }
   ],
   "priority": 2,
-  "status": "in_progress",
+  "status": "closed",
   "title": "Hand-written docs: catalog figures through markers, fix the conflicts",
   "type": "task",
-  "updated_at": "2026-12-16T12:53:36Z"
+  "updated_at": "2026-12-21T10:51:01Z"
 }
