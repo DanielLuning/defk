@@ -2,6 +2,7 @@
   "assignee": "",
   "blocked_by": [],
   "blocks": [],
+  "closed_at": "2026-12-21T11:23:26Z",
   "created": "2026-12-15T13:56:17Z",
   "description": "Owner 2026-12-15: no file may state a different measurement than another. Decisions (owner, same day): (1) hand-written text states a catalog figure through an inline generated marker, rewritten from examples/scoreboard.json by mix defk.docs and checked by mix ci; (2) docs/verdict.md keeps its conclusion and method prose, its per-example figure tables become a link to the current table; the Linux/macOS table in docs/performance.md keeps the Linux column and links for macOS; (3) example script headers: only a figure for the same quantity as a stored row becomes a pointer; sweeps and alternatives tried stay; keep line counts equal and run mix defk.examples --stale --only after. Other quantities in docs/performance.md (other sizes, before/after, the Linux runner) are not copies and stay. Survey script and list: the conflict survey of 2026-12-15 (153 lines, about 70 not matching a stored figure).",
   "id": "defk-yi0",
@@ -13,8 +14,8 @@
     }
   ],
   "priority": 2,
-  "status": "open",
+  "status": "closed",
   "title": "One home per measurement: catalog figures come only from the scoreboard",
   "type": "epic",
-  "updated_at": "2026-12-15T14:26:46Z"
+  "updated_at": "2026-12-21T11:23:26Z"
 }
