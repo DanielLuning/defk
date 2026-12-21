@@ -78,9 +78,11 @@ between its marker comments and is generated; outside them, only the inline
 figures are.
 
 - The sweeps table lists every report that stored a size sweep (`:sweep`
-  in `Defk.Bench.report/1`), in the scoreboard's order: the report, its
-  example's script, when it was measured (from its stamp; provisional when
-  the stamp's quiet test failed), its crossover, and one line per size. A
+  in `Defk.Bench.report/1`), in the order of `examples/scoreboard.json`
+  (not the scoreboard's verdict order): the report, its example's script,
+  when it was measured (from its stamp; provisional when the stamp's quiet
+  test failed, or, without a stamp, when its row was not measured quietly),
+  its crossover, and one line per size. A
   script's header names this table (`examples/README.md#sweeps`) for its
   sweep. A sweep time is stored to 0.001 ms; a shorter one prints as
   `< 0.001 ms` and its point gets no ratio.

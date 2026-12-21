@@ -220,18 +220,16 @@ defmodule Defk.Examples.Tables do
 
   # ---- examples/README.md: the sweeps ---------------------------------
 
-  # Every report that ran a size sweep, in the scoreboard's order: the
+  # Every report that ran a size sweep, in the stored scoreboard's order: the
   # report's first line names it, the example's script, when it was measured
   # and its crossover; one line per size.
   defp sweeps(snapshot) do
-    runs = Map.new(snapshot["examples"], &{&1["name"], &1["run"]})
-
     lines =
-      for %{"name" => name, "results" => results} <- snapshot["examples"],
+      for %{"name" => name, "results" => results} = example <- snapshot["examples"],
           r <- Enum.map(results, &Result.decode/1),
           r.sweep != [],
           {point, i} <- Enum.with_index(r.sweep) do
-        report = if i == 0, do: sweep_report(r, name, runs[name]), else: ""
+        report = if i == 0, do: sweep_report(r, name, example), else: ""
 
         "| #{report} | #{cell(point.size)} | #{sweep_ms(point.elixir_ms)} | " <>
           "#{sweep_ms(point.defk_ms)} | #{sweep_speedup(point)} |"
@@ -246,8 +244,11 @@ defmodule Defk.Examples.Tables do
       "|---|---|---|---|---|\n" <> Enum.join(lines, "\n") <> "\n"
   end
 
-  defp sweep_report(r, example, run) do
-    provisional = if Result.quiet?(r), do: "", else: ", provisional"
+  # provisional: the report's stamp failed the quiet test; a report with no
+  # stamp has its row's quiet, as in the scoreboard
+  defp sweep_report(r, name, %{"run" => run} = example) do
+    quiet? = if is_map(r.stamp), do: Result.quiet?(r), else: example["quiet"] == true
+    provisional = if quiet?, do: "", else: ", provisional"
 
     crossover =
       case value("crossover", r) do
@@ -255,7 +256,7 @@ defmodule Defk.Examples.Tables do
         {:error, _} -> ""
       end
 
-    "[`#{r.example}`](#{example}.exs) (measured #{measured(r, run)}#{provisional})#{crossover}"
+    "[`#{r.example}`](#{name}.exs) (measured #{measured(r, run)}#{provisional})#{crossover}"
   end
 
   defp sweep_ms(x) when is_number(x) and x > 0, do: ms(x)

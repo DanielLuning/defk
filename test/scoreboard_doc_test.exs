@@ -229,12 +229,17 @@ defmodule Defk.ScoreboardDocTest do
 
       [fast | _] = good()
 
+      # no row was quiet: a stamp's own quiet test wins (slow), a report
+      # without a stamp has its row's (fast_big)
       s =
-        snapshot([
-          {"meh", [report("meh", "marginal", 1.04)]},
-          {"slow", [swept]},
-          {"fast", [fast, big]}
-        ])
+        snapshot(
+          [
+            {"meh", [report("meh", "marginal", 1.04)]},
+            {"slow", [swept]},
+            {"fast", [fast, big]}
+          ],
+          false
+        )
 
       assert {:ok, %{"sweeps" => sweeps}} = Tables.render(s, @text)
 
