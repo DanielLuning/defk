@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Daniel Lüning",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-12-15T15:02:36Z",
@@ -8,8 +8,8 @@
   "labels": [],
   "parent": "defk-yi0",
   "priority": 2,
-  "status": "open",
+  "status": "in_progress",
   "title": "Generated sweep table from scoreboard.json in examples/README.md",
   "type": "task",
-  "updated_at": "2026-12-15T15:02:36Z"
+  "updated_at": "2026-12-21T11:00:24Z"
 }
